@@ -84,3 +84,8 @@ func BindJSON(c *gin.Context, dst any) error {
 	}
 	return nil
 }
+
+// NewValidationError builds a ValidationError from explicit field messages.
+func NewValidationError(fields map[string]string) error {
+	return &ValidationError{Fields: fields}
+}

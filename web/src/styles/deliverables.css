@@ -1,0 +1,458 @@
+/* ==========================================================================
+   Deliverables panel (project detail + share page) and the deliverables inbox.
+   Primitives (block, pill, field, btn) live in ui.css.
+   ========================================================================== */
+
+.deliverables-block {
+  margin-top: 1.25rem;
+}
+
+.deliverables-block .block-head {
+  align-items: flex-start;
+}
+
+/* ---------- grouping by milestone ---------- */
+
+.deliverable-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.deliverable-group + .deliverable-group {
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--line);
+}
+
+.deliverable-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.deliverable-group-head > div {
+  min-width: 0;
+}
+
+.deliverable-group-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.deliverable-group-head .block-meta {
+  display: block;
+  margin-top: 0.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.deliverable-group-head .pill {
+  margin-left: auto;
+}
+
+/* ---------- deliverable card ---------- */
+
+.deliverable-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deliverable-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1rem 1.1rem 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+.deliverable-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--line-strong);
+  transition: background 0.18s var(--ease);
+}
+
+.deliverable-card.is-in_review::before         { background: #7aa2f7; }
+.deliverable-card.is-approved::before          { background: #12b76a; }
+.deliverable-card.is-changes_requested::before { background: #f79009; }
+
+.deliverable-card:hover {
+  border-color: var(--accent-line);
+  box-shadow: var(--shadow-md);
+}
+
+.deliverable-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.deliverable-title {
+  min-width: 0;
+}
+
+.deliverable-title h4 {
+  margin: 0;
+  font-size: 0.93rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.deliverable-title .block-meta {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+}
+
+.deliverable-notes {
+  margin: 0;
+  font-size: 0.865rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- file / link chips ---------- */
+
+.deliverable-assets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.asset-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.42rem 0.7rem 0.42rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 550;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease),
+    box-shadow 0.15s var(--ease);
+}
+
+.asset-chip:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: var(--shadow-xs);
+}
+
+.asset-icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-xs);
+  background: var(--accent-soft);
+  color: var(--accent-soft-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex: none;
+}
+
+.asset-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.asset-meta {
+  padding-left: 0.35rem;
+  border-left: 1px solid var(--line-strong);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+/* ---------- review feedback ---------- */
+
+.deliverable-review {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--warn-line);
+  border-left: 3px solid #f79009;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--warn-soft);
+  font-size: 0.83rem;
+  line-height: 1.6;
+  color: #7a3a10;
+  overflow-wrap: anywhere;
+}
+
+.deliverable-review strong {
+  color: #93370d;
+}
+
+/* ---------- actions ---------- */
+
+.deliverable-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.deliverable-review-form {
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.deliverable-review-form .form-actions {
+  margin-top: 0.25rem;
+}
+
+/* ---------- submit form ---------- */
+
+.deliverable-submit {
+  margin-top: 1.5rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--line);
+}
+
+.deliverable-submit .form-stack {
+  padding: 1.1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+}
+
+/* ==========================================================================
+   Deliverables inbox page
+   ========================================================================== */
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.1rem;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.81rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease),
+    color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+.filter-chip:hover {
+  border-color: var(--accent-line);
+  color: var(--ink);
+}
+
+.filter-chip.is-active {
+  border-color: transparent;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow-accent);
+}
+
+.filter-count {
+  min-width: 1.35rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  background: #eef1f7;
+  color: var(--ink-soft);
+  font-size: 0.71rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.filter-chip.is-active .filter-count {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+.inbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inbox-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.05rem 1.25rem 1.05rem 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease),
+    transform 0.1s var(--ease);
+}
+
+.inbox-item:hover {
+  border-color: var(--accent-line);
+  box-shadow: var(--shadow-md);
+}
+
+.inbox-item:active {
+  transform: translateY(1px);
+}
+
+.inbox-rail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--line-strong);
+}
+
+.inbox-rail.is-in_review         { background: #7aa2f7; }
+.inbox-rail.is-approved          { background: #12b76a; }
+.inbox-rail.is-changes_requested { background: #f79009; }
+
+.inbox-main {
+  min-width: 0;
+}
+
+.inbox-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.inbox-title h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.inbox-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin: 0.32rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+}
+
+.inbox-project {
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.inbox-sub .dot {
+  color: var(--ink-ghost);
+}
+
+.inbox-notes {
+  margin: 0.5rem 0 0;
+  font-size: 0.845rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.inbox-side {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex: none;
+}
+
+.inbox-arrow {
+  color: var(--ink-ghost);
+  transition: color 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+.inbox-item:hover .inbox-arrow {
+  color: var(--accent);
+  transform: translateX(2px);
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 620px) {
+  .inbox-item {
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1rem 1rem 1rem 1.15rem;
+  }
+  .inbox-side {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .deliverable-actions {
+    justify-content: stretch;
+  }
+  .deliverable-actions .btn {
+    flex: 1 1 auto;
+  }
+  .deliverable-group-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+  }
+  .deliverable-group-head .pill {
+    margin-left: 0;
+  }
+  .deliverable-card-top {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+}

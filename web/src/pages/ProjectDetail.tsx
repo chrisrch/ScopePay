@@ -2,13 +2,18 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { ApiError } from "../api/client";
 import { getProject, sendProject, updateProject, createMilestone, deleteMilestone, type Project, unlockProject } from "../api/projects";
+import { listDeliverables, type Deliverable } from "../api/deliverables";
+import DeliverablesPanel from "../components/DeliverablesPanel";
+import AppNav from "../components/AppNav";
 import { formatMoney } from "../lib/money";
-import { statusText, statusTone } from "../lib/status";
+import { milestoneText, milestoneTone, statusText, statusTone } from "../lib/status";
 
 export default function ProjectDetail() {
   const { id } = useParams();
   const projectId = Number(id);
   const [project, setProject] = useState<Project | null>(null);
+  const [deliverables, setDeliverables] = useState<Deliverable[]>([]);
+  const [viewerRole, setViewerRole] = useState<"client" | "freelancer">("freelancer");
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [form, setForm] = useState({ title: "", clientName: "", clientEmail: "", scopeSummary: "" });
@@ -24,6 +29,28 @@ export default function ProjectDetail() {
       .then(setProject)
       .catch((e) => setError((e as ApiError).error?.message ?? "failed to load"));
   }, [projectId]);
+
+  async function refreshDeliverables() {
+    try {
+      const res = await listDeliverables(projectId);
+      setDeliverables(res.deliverables);
+      setViewerRole(res.viewerRole);
+    } catch {
+      // A project that is still a draft has nothing to list; not worth an alert.
+    }
+  }
+
+  useEffect(() => {
+    if (!projectId) return;
+    refreshDeliverables();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId]);
+
+  // Keep milestone statuses fresh after a client approves work from the share page.
+  async function refreshAll() {
+    const [p] = await Promise.all([getProject(projectId), refreshDeliverables()]);
+    setProject(p);
+  }
 
   useEffect(() => {
     if (!project) return;
@@ -152,16 +179,13 @@ export default function ProjectDetail() {
 
   return (
     <main className="ui-shell">
-      <div className="ui-topbar">
-        <Link to="/projects" className="ui-brand"><span className="ui-mark">S</span>ScopePay</Link>
-        <div className="ui-nav">
-          <Link to="/projects" className="btn btn-ghost btn-sm">Back to projects</Link>
-          <span className={`pill pill-${statusTone(project.status)}`}>{statusText(project.status)}</span>
-        </div>
-      </div>
+      <AppNav>
+        <span className={`pill nav-status pill-${statusTone(project.status)}`}>{statusText(project.status)}</span>
+      </AppNav>
 
       <header className="page-hero">
         <div>
+          <Link to="/projects" className="back-link">← All projects</Link>
           <p className="eyebrow">{project.clientName}</p>
           <h1 className="page-title">{project.title || "Untitled project"}</h1>
           <p className="page-sub">{project.clientEmail}</p>
@@ -195,7 +219,7 @@ export default function ProjectDetail() {
       )}
 
       {project.status === "revision_requested" && (
-        <div className="block revision-banner">
+        <div className="revision-banner">
           <div>
             <strong>Client requested changes</strong>
             <p>{project.editRequestNote || "No note provided."}</p>
@@ -215,6 +239,7 @@ export default function ProjectDetail() {
                   value={form.title}
                   onChange={(e) => editForm({ title: e.target.value })}
                   maxLength={200}
+                  disabled={!editable}
                   placeholder="Landing page redesign"
                 />
               </label>
@@ -224,6 +249,7 @@ export default function ProjectDetail() {
                   <input
                     value={form.clientName}
                     onChange={(e) => editForm({ clientName: e.target.value })}
+                    disabled={!editable}
                     required
                   />
                 </label>
@@ -233,6 +259,7 @@ export default function ProjectDetail() {
                     value={form.clientEmail}
                     onChange={(e) => editForm({ clientEmail: e.target.value })}
                     type="email"
+                    disabled={!editable}
                     required
                   />
                 </label>
@@ -243,6 +270,7 @@ export default function ProjectDetail() {
                   rows={4}
                   value={form.scopeSummary}
                   onChange={(e) => editForm({ scopeSummary: e.target.value })}
+                  disabled={!editable}
                   placeholder="One paragraph the client sees as the scope of work."
                 />
               </label>
@@ -294,6 +322,7 @@ export default function ProjectDetail() {
                     </div>
                     <div className="ms-side">
                       <span className="milestone-amount">{formatMoney(m.amountCents, m.currency)}</span>
+                      <span className={`pill pill-${milestoneTone(m.status)}`}>{milestoneText(m.status)}</span>
                       {editable && m.status === "pending" && (
                         <button className="btn btn-danger btn-sm" onClick={() => handleDeleteMilestone(m.id)}>
                           Delete
@@ -360,7 +389,18 @@ export default function ProjectDetail() {
           </details>
             : <p className="block-meta">Milestones are locked once the client approves.</p>}
         </section>
-      </div >
+      </div>
+
+      {project.status !== "draft" && (
+        <DeliverablesPanel
+          projectId={project.id}
+          viewerRole={viewerRole}
+          milestones={milestones}
+          deliverables={deliverables}
+          onChanged={refreshAll}
+          allowSubmit={project.status === "approved" || project.status === "in_progress"}
+        />
+      )}
     </main >
   );
 }

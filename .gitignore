@@ -1,6 +1,7 @@
 # Go
 backend/*.db
 backend/scope_pay.db
+backend/uploads/
 
 # Node / Vite
 node_modules/

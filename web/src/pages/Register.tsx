@@ -20,7 +20,7 @@ export default function Register() {
     try {
       await register(email, name, password);
       await login(email, password);
-      navigate("/");
+      navigate("/projects");
     } catch (err) {
       const apiErr = (err as ApiError).error;
       const fieldError = apiErr?.fields ? Object.values(apiErr.fields)[0] : undefined;
@@ -31,44 +31,66 @@ export default function Register() {
   }
 
   return (
-    <main className="page">
-      <h1>Create account</h1>
-      <p className="muted">Start structuring projects with ScopePay</p>
+    <main className="auth-page">
+      <div className="auth-card">
+        <Link to="/" className="auth-brand">
+          <span className="ui-mark">S</span>
+          ScopePay
+        </Link>
 
-      <form onSubmit={submit} className="card form-card">
-        <label className="field">
-          Name
-          <input value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" maxLength={120} />
-        </label>
+        <h1 className="auth-title">Create account</h1>
+        <p className="auth-sub">Turn client requests into scoped, milestone-based proposals.</p>
 
-        <label className="field">
-          Email
-          <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required autoComplete="email" />
-        </label>
+        <form onSubmit={submit} className="auth-form">
+          <label className="field">
+            Name
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              autoComplete="name"
+              maxLength={120}
+              placeholder="Your name"
+            />
+          </label>
 
-        <label className="field">
-          Password
-          <input
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            type="password"
-            required
-            autoComplete="new-password"
-            minLength={8}
-            maxLength={72}
-          />
-        </label>
+          <label className="field">
+            Email
+            <input
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="you@studio.com"
+            />
+          </label>
 
-        {error && <p className="form-error">{error}</p>}
+          <label className="field">
+            Password
+            <input
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              type="password"
+              required
+              autoComplete="new-password"
+              minLength={8}
+              maxLength={72}
+              placeholder="At least 8 characters"
+            />
+          </label>
 
-        <button type="submit" className="btn btn-primary" disabled={submitting}>
-          {submitting ? "Creating…" : "Create account"}
-        </button>
+          {error && <p className="form-error">{error}</p>}
 
-        <p className="form-foot">
+          <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+            {submitting ? "Creating…" : "Create account"}
+          </button>
+        </form>
+
+        <p className="auth-foot">
           Already registered? <Link to="/login">Sign in</Link>
         </p>
-      </form>
-    </main >
+      </div>
+    </main>
   );
 }

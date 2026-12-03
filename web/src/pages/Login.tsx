@@ -17,7 +17,7 @@ export default function Login() {
     setSubmitting(true);
     try {
       await login(email, password);
-      navigate("/");
+      navigate("/projects");
     } catch (err) {
       setError((err as ApiError).error?.message ?? "login failed");
     } finally {
@@ -26,32 +26,52 @@ export default function Login() {
   }
 
   return (
-    <main className="page">
-      <h1>Sign in</h1>
-      <p className="muted">Welcome back to ScopePay</p>
+    <main className="auth-page">
+      <div className="auth-card">
+        <Link to="/" className="auth-brand">
+          <span className="ui-mark">S</span>
+          ScopePay
+        </Link>
 
-      <form onSubmit={submit} className="card form-card">
-        <label className="field">
-          Email
-          <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required autoComplete="email" />
-        </label>
+        <h1 className="auth-title">Sign in</h1>
+        <p className="auth-sub">Welcome back. Pick up where your projects left off.</p>
 
-        <label className="field">
-          Password
-          <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" required autoComplete="current-password" />
-        </label>
+        <form onSubmit={submit} className="auth-form">
+          <label className="field">
+            Email
+            <input
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="you@studio.com"
+            />
+          </label>
 
-        {error && <p className="form-error">{error}</p>}
+          <label className="field">
+            Password
+            <input
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              type="password"
+              required
+              autoComplete="current-password"
+              placeholder="••••••••"
+            />
+          </label>
 
-        <button type="submit" className="btn btn-primary" disabled={submitting}>
-          {submitting ? "Signing in…" : "Sign in"}
-        </button>
+          {error && <p className="form-error">{error}</p>}
 
-        <p className="form-foot">
+          <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+            {submitting ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+
+        <p className="auth-foot">
           No account? <Link to="/register">Create one</Link>
         </p>
-      </form>
-    </main >
+      </div>
+    </main>
   );
-
 }

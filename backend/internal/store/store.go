@@ -27,3 +27,11 @@ type MilestoneStore interface {
 	GetByID(ctx context.Context, id uint) (*models.Milestone, error)
 	ListByProject(ctx context.Context, projectID uint) ([]models.Milestone, error)
 }
+
+type DeliverableStore interface {
+	Create(ctx context.Context, d *models.Deliverable) error
+	Update(ctx context.Context, d *models.Deliverable) error
+	Delete(ctx context.Context, id uint) error
+	GetByID(ctx context.Context, id uint) (*models.Deliverable, error)
+	ListByProject(ctx context.Context, projectID uint) ([]models.Deliverable, error)
+}

@@ -37,7 +37,12 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	milestoneHandler := handlers.NewMilestoneHandler(milestoneSvc)
 
 	shareSvc := service.NewShareService(projectStore, userStore)
-	shareHandler := handlers.NewShareHandler(shareSvc)
+
+	deliverableStore := gormstore.NewDeliverableStore(database)
+	deliverableSvc := service.NewDeliverableService(deliverableStore, projectStore, milestoneStore, userStore)
+	deliverableHandler := handlers.NewDeliverableHandler(deliverableSvc, cfg.UploadDir, cfg.MaxUploadMB)
+
+	shareHandler := handlers.NewShareHandler(shareSvc, deliverableSvc)
 
 	origins := []string{"http://localhost:5173"}
 	if v := os.Getenv("CORS_ORIGINS"); v != "" {
@@ -74,6 +79,11 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	projects.PATCH("/:id/milestones/:mid", milestoneHandler.Update)
 	projects.DELETE("/:id/milestones/:mid", milestoneHandler.Delete)
 	projects.POST("/:id/unlock", projectHandler.Unlock)
+	projects.GET("/:id/deliverables", deliverableHandler.List)
+	projects.POST("/:id/deliverables", deliverableHandler.Submit)
+	projects.GET("/:id/deliverables/:did/file", deliverableHandler.File)
+	projects.POST("/:id/deliverables/:did/approve", deliverableHandler.Review)
+	projects.POST("/:id/deliverables/:did/request-changes", deliverableHandler.RequestChanges)
 
 	// User & Auth Endpoint
 	r.POST("/auth/register", authHandler.Register)

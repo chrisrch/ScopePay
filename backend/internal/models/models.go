@@ -17,9 +17,18 @@ type MilestoneStatus string
 
 const (
 	MilestonePending     MilestoneStatus = "pending"
+	MilestoneInReview    MilestoneStatus = "in_review"
 	MilestoneAwaitingPay MilestoneStatus = "awaiting_payment"
 	MilestonePaid        MilestoneStatus = "paid"
 	MilestoneDelivered   MilestoneStatus = "delivered"
+)
+
+type DeliverableStatus string
+
+const (
+	DeliverableInReview        DeliverableStatus = "in_review"
+	DeliverableApproved        DeliverableStatus = "approved"
+	DeliverableChangesRequested DeliverableStatus = "changes_requested"
 )
 
 type PaymentStatus string
@@ -69,6 +78,25 @@ type Milestone struct {
 	PaidAt             *time.Time      `json:"paidAt,omitempty"`
 	CreatedAt          time.Time       `json:"createdAt"`
 	UpdatedAt          time.Time       `json:"updatedAt"`
+}
+
+type Deliverable struct {
+	ID           uint              `gorm:"primaryKey" json:"id"`
+	ProjectID    uint              `gorm:"index;not null" json:"projectId"`
+	MilestoneID  uint              `gorm:"index;not null" json:"milestoneId"`
+	Title        string            `json:"title"`
+	Notes        string            `gorm:"type:text" json:"notes"`
+	LinkURL      string            `gorm:"type:text" json:"linkUrl"`
+	FileName     string            `json:"fileName"`
+	FileSize     int64             `json:"fileSize"`
+	StoragePath  string            `json:"-"`
+	MimeType     string            `json:"mimeType"`
+	Status       DeliverableStatus `gorm:"type:varchar(32);default:in_review" json:"status"`
+	ReviewNote   string            `gorm:"type:text" json:"reviewNote"`
+	ReviewedAt   *time.Time        `json:"reviewedAt,omitempty"`
+	SubmittedBy  uint              `json:"submittedBy"`
+	CreatedAt    time.Time         `json:"createdAt"`
+	UpdatedAt    time.Time         `json:"updatedAt"`
 }
 
 type Payment struct {
