@@ -36,12 +36,12 @@ func (s *ProjectService) Create(ctx context.Context, ownerID uint, req dto.Creat
 	}
 
 	p := &models.Project{
-		FreelancerID: ownerID,
-		ClientName:   req.ClientName,
-		ClientEmail:  req.ClientEmail,
-		RawRequest:   req.RawRequest,
-		Status:       models.ProjectDraft,
-		ShareToken:   token,
+		ClientID:        ownerID,
+		FreelancerName:  req.FreelancerName,
+		FreelancerEmail: req.FreelancerEmail,
+		RawRequest:      req.RawRequest,
+		Status:          models.ProjectDraft,
+		ShareToken:      token,
 	}
 
 	err = s.projects.Create(ctx, p)
@@ -57,7 +57,7 @@ func (s *ProjectService) Get(ctx context.Context, ownerID uint, id uint) (*model
 	if err != nil {
 		return nil, err
 	}
-	if p.FreelancerID != ownerID {
+	if p.ClientID != ownerID {
 		return nil, httpx.ErrForbidden
 	}
 	return p, nil
@@ -79,16 +79,16 @@ func (s *ProjectService) Update(ctx context.Context, ownerID, id uint, req dto.U
 		return nil, httpx.ErrConflict
 	}
 
-	if req.ClientName != nil {
-		p.ClientName = *req.ClientName
+	if req.FreelancerName != nil {
+		p.FreelancerName = *req.FreelancerName
 	}
 
 	if req.Title != nil {
 		p.Title = *req.Title
 	}
 
-	if req.ClientEmail != nil {
-		p.ClientEmail = *req.ClientEmail
+	if req.FreelancerEmail != nil {
+		p.FreelancerEmail = *req.FreelancerEmail
 	}
 
 	if req.RawRequest != nil {

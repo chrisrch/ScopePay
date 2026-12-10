@@ -16,7 +16,7 @@ export default function ProjectDetail() {
   const [viewerRole, setViewerRole] = useState<"client" | "freelancer">("freelancer");
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [form, setForm] = useState({ title: "", clientName: "", clientEmail: "", scopeSummary: "" });
+  const [form, setForm] = useState({ title: "", freelancerName: "", freelancerEmail: "", scopeSummary: "" });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -56,8 +56,8 @@ export default function ProjectDetail() {
     if (!project) return;
     setForm({
       title: project.title,
-      clientName: project.clientName,
-      clientEmail: project.clientEmail,
+      freelancerName: project.freelancerName,
+      freelancerEmail: project.freelancerEmail,
       scopeSummary: project.scopeSummary,
     });
   }, [project]);
@@ -186,9 +186,9 @@ export default function ProjectDetail() {
       <header className="page-hero">
         <div>
           <Link to="/projects" className="back-link">← All projects</Link>
-          <p className="eyebrow">{project.clientName}</p>
+          <p className="eyebrow">{project.freelancerName}</p>
           <h1 className="page-title">{project.title || "Untitled project"}</h1>
-          <p className="page-sub">{project.clientEmail}</p>
+          <p className="page-sub">{project.freelancerEmail}</p>
         </div>
         <div className="page-actions">
           {project.status === "draft" && (
@@ -245,19 +245,19 @@ export default function ProjectDetail() {
               </label>
               <div className="field-grid">
                 <label className="field">
-                  Client name
+                  Frelancer name
                   <input
-                    value={form.clientName}
-                    onChange={(e) => editForm({ clientName: e.target.value })}
+                    value={form.freelancerName}
+                    onChange={(e) => editForm({ freelancerName: e.target.value })}
                     disabled={!editable}
                     required
                   />
                 </label>
                 <label className="field">
-                  Client email
+                  Freelancer email
                   <input
-                    value={form.clientEmail}
-                    onChange={(e) => editForm({ clientEmail: e.target.value })}
+                    value={form.freelancerEmail}
+                    onChange={(e) => editForm({ freelancerEmail: e.target.value })}
                     type="email"
                     disabled={!editable}
                     required

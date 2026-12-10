@@ -9,7 +9,7 @@ export type ShareViewerRole = "client" | "freelancer";
 export type ShareProject = {
   id: number;
   title: string;
-  clientName: string;
+  freelancerName: string;
   scopeSummary: string;
   status: ProjectStatus;
   editRequestNote: string;

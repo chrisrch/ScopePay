@@ -20,10 +20,10 @@ const (
 )
 
 func roleFor(p *models.Project, u *models.User) string {
-	if p.FreelancerID == u.ID {
-		return RoleFreelancer
+	if p.ClientID == u.ID {
+		return RoleClient
 	}
-	return RoleClient
+	return RoleFreelancer
 }
 
 func NewShareService(projects store.ProjectStore, users store.UserStore) *ShareService {
@@ -45,7 +45,7 @@ func (s *ShareService) Get(ctx context.Context, token string, userID uint) (*mod
 		return nil, "", err
 	}
 
-	if !strings.EqualFold(u.Email, p.ClientEmail) && p.FreelancerID != userID {
+	if !strings.EqualFold(u.Email, p.FreelancerEmail) && p.ClientID != userID {
 		return nil, "", httpx.ErrForbidden
 	}
 
@@ -58,8 +58,8 @@ func (s *ShareService) Approve(ctx context.Context, token string, userID uint) (
 		return nil, "", err
 	}
 
-	if role != RoleClient {
-		return nil, "", httpx.NewForbiddenError("only the client can approve this proposal")
+	if role != RoleFreelancer {
+		return nil, "", httpx.NewForbiddenError("only the freelancer can approve proposal")
 	}
 
 	switch p.Status {

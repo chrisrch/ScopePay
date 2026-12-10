@@ -85,12 +85,12 @@ export default function Projects() {
             return (
               <Link to={`/projects/${p.id}`} className="project-card" key={p.id}>
                 <div className="project-card-top">
-                  <h2>{p.title || p.clientName}</h2>
+                  <h2>{p.title || p.freelancerName}</h2>
                   <span className={`pill pill-${statusTone(p.status)}`}>{statusText(p.status)}</span>
                 </div>
                 {p.title ? (
-                  p.clientName && p.title !== p.clientName ? (
-                    <p className="project-card-client">{p.clientName}</p>
+                  p.freelancerName && p.title !== p.freelancerName ? (
+                    <p className="project-card-client">{p.freelancerName}</p>
                   ) : null
                 ) : (
                   <p className="project-card-client project-card-snippet">{p.rawRequest}</p>

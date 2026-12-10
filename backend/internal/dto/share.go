@@ -3,15 +3,15 @@ package dto
 import "github.com/gadzz/scopepay/internal/models"
 
 type ShareProjectResponse struct {
-	ID              uint                 `json:"id"`
-	Title           string               `json:"title"`
-	ClientName      string               `json:"clientName"`
-	ScopeSummary    string               `json:"scopeSummary"`
-	Status          models.ProjectStatus `json:"status"`
-	ViewerRole      string               `json:"viewerRole"`
-	Milestones      []models.Milestone   `json:"milestones"`
+	ID              uint                  `json:"id"`
+	Title           string                `json:"title"`
+	FreelancerName  string                `json:"freelancerName"`
+	ScopeSummary    string                `json:"scopeSummary"`
+	Status          models.ProjectStatus  `json:"status"`
+	ViewerRole      string                `json:"viewerRole"`
+	Milestones      []models.Milestone    `json:"milestones"`
 	Deliverables    []DeliverableResponse `json:"deliverables"`
-	EditRequestNote string               `json:"editRequestNote"`
+	EditRequestNote string                `json:"editRequestNote"`
 }
 
 func NewShareProjectResponse(p *models.Project, role string, deliverables []models.Deliverable) ShareProjectResponse {
@@ -22,7 +22,7 @@ func NewShareProjectResponse(p *models.Project, role string, deliverables []mode
 	return ShareProjectResponse{
 		ID:              p.ID,
 		Title:           p.Title,
-		ClientName:      p.ClientName,
+		FreelancerName:  p.FreelancerName,
 		ScopeSummary:    p.ScopeSummary,
 		Status:          p.Status,
 		Milestones:      ms,

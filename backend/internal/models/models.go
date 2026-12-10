@@ -26,8 +26,8 @@ const (
 type DeliverableStatus string
 
 const (
-	DeliverableInReview        DeliverableStatus = "in_review"
-	DeliverableApproved        DeliverableStatus = "approved"
+	DeliverableInReview         DeliverableStatus = "in_review"
+	DeliverableApproved         DeliverableStatus = "approved"
 	DeliverableChangesRequested DeliverableStatus = "changes_requested"
 )
 
@@ -51,9 +51,9 @@ type User struct {
 
 type Project struct {
 	ID              uint          `gorm:"primaryKey" json:"id"`
-	FreelancerID    uint          `gorm:"index;not null" json:"freelancerId"`
-	ClientName      string        `json:"clientName"`
-	ClientEmail     string        `json:"clientEmail"`
+	ClientID        uint          `gorm:"index;not null" json:"clientId"`
+	FreelancerName  string        `json:"freelancerName"`
+	FreelancerEmail string        `json:"freelancerEmail"`
 	RawRequest      string        `gorm:"type:text" json:"rawRequest"`
 	Title           string        `json:"title"`
 	ScopeSummary    string        `gorm:"type:text" json:"scopeSummary"`
@@ -81,22 +81,22 @@ type Milestone struct {
 }
 
 type Deliverable struct {
-	ID           uint              `gorm:"primaryKey" json:"id"`
-	ProjectID    uint              `gorm:"index;not null" json:"projectId"`
-	MilestoneID  uint              `gorm:"index;not null" json:"milestoneId"`
-	Title        string            `json:"title"`
-	Notes        string            `gorm:"type:text" json:"notes"`
-	LinkURL      string            `gorm:"type:text" json:"linkUrl"`
-	FileName     string            `json:"fileName"`
-	FileSize     int64             `json:"fileSize"`
-	StoragePath  string            `json:"-"`
-	MimeType     string            `json:"mimeType"`
-	Status       DeliverableStatus `gorm:"type:varchar(32);default:in_review" json:"status"`
-	ReviewNote   string            `gorm:"type:text" json:"reviewNote"`
-	ReviewedAt   *time.Time        `json:"reviewedAt,omitempty"`
-	SubmittedBy  uint              `json:"submittedBy"`
-	CreatedAt    time.Time         `json:"createdAt"`
-	UpdatedAt    time.Time         `json:"updatedAt"`
+	ID          uint              `gorm:"primaryKey" json:"id"`
+	ProjectID   uint              `gorm:"index;not null" json:"projectId"`
+	MilestoneID uint              `gorm:"index;not null" json:"milestoneId"`
+	Title       string            `json:"title"`
+	Notes       string            `gorm:"type:text" json:"notes"`
+	LinkURL     string            `gorm:"type:text" json:"linkUrl"`
+	FileName    string            `json:"fileName"`
+	FileSize    int64             `json:"fileSize"`
+	StoragePath string            `json:"-"`
+	MimeType    string            `json:"mimeType"`
+	Status      DeliverableStatus `gorm:"type:varchar(32);default:in_review" json:"status"`
+	ReviewNote  string            `gorm:"type:text" json:"reviewNote"`
+	ReviewedAt  *time.Time        `json:"reviewedAt,omitempty"`
+	SubmittedBy uint              `json:"submittedBy"`
+	CreatedAt   time.Time         `json:"createdAt"`
+	UpdatedAt   time.Time         `json:"updatedAt"`
 }
 
 type Payment struct {

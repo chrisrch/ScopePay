@@ -47,7 +47,7 @@ func (s *ProjectStore) GetByID(ctx context.Context, id uint) (*models.Project, e
 
 func (s *ProjectStore) ListByOwner(ctx context.Context, ownerID uint) ([]models.Project, error) {
 	var out []models.Project
-	err := s.db.WithContext(ctx).Preload("Milestones").Where("freelancer_id = ?", ownerID).Order("created_at desc").Find(&out).Error
+	err := s.db.WithContext(ctx).Preload("Milestones").Where("client_id = ?", ownerID).Order("created_at desc").Find(&out).Error
 	return out, err
 }
 

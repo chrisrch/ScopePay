@@ -5,8 +5,8 @@ import AppNav from "../components/AppNav";
 import type { ApiError } from "../api/client";
 
 export default function NewProject() {
-  const [clientName, setClientName] = useState("");
-  const [clientEmail, setClientEmail] = useState("");
+  const [freelancerName, setFreelancerName] = useState("");
+  const [freelancerEmail, setFreelancerEmail] = useState("");
   const [rawRequest, setRawRequest] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -17,7 +17,7 @@ export default function NewProject() {
     setError(null);
     setSubmitting(true);
     try {
-      const p = await createProject({ clientName, clientEmail, rawRequest });
+      const p = await createProject({ freelancerName, freelancerEmail, rawRequest });
       navigate(`/projects/${p.id}`);
     } catch (err) {
       const apiErr = (err as ApiError).error;
@@ -48,8 +48,8 @@ export default function NewProject() {
               <label className="field">
                 Client name
                 <input
-                  value={clientName}
-                  onChange={(e) => setClientName(e.target.value)}
+                  value={freelancerName}
+                  onChange={(e) => setFreelancerName(e.target.value)}
                   required
                   maxLength={120}
                   placeholder="Andrew"
@@ -58,8 +58,8 @@ export default function NewProject() {
               <label className="field">
                 Client email
                 <input
-                  value={clientEmail}
-                  onChange={(e) => setClientEmail(e.target.value)}
+                  value={freelancerEmail}
+                  onChange={(e) => setFreelancerEmail(e.target.value)}
                   type="email"
                   required
                   placeholder="billing@scopepay.com"

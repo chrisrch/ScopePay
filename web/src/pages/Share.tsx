@@ -96,7 +96,7 @@ export default function Share() {
       <header className="share-hero">
         <p className="eyebrow">Project proposal</p>
         <h1 className="share-title">{data.title || "Untitled project"}</h1>
-        <p className="share-sub">Prepared for {data.clientName}</p>
+        <p className="share-sub">Prepared for {data.freelancerName}</p>
       </header>
 
       {error && <p className="alert">{error}</p>}
@@ -159,7 +159,7 @@ export default function Share() {
       )}
 
       <div className="share-actions">
-        {data.status === "sent" && data.viewerRole === "client" && (
+        {data.status === "sent" && data.viewerRole === "freelancer" && (
           <>
             <div className="share-actions-copy">
               <strong>Ready to proceed?</strong>
@@ -176,11 +176,11 @@ export default function Share() {
           </>
         )}
 
-        {data.status === "sent" && data.viewerRole === "freelancer" && (
+        {data.status === "sent" && data.viewerRole === "client" && (
           <>
             <div className="share-actions-copy">
-              <strong>Sent to {data.clientName}</strong>
-              <p>Waiting for the client to review and approve. You can still request changes.</p>
+              <strong>Sent to {data.freelancerName}</strong>
+              <p>Waiting for review and approval. You can still request changes.</p>
             </div>
             <button className="btn btn-sm" onClick={() => setShowRequest(true)}>Request changes</button>
           </>

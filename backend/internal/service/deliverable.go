@@ -60,15 +60,15 @@ func (s *DeliverableService) access(ctx context.Context, userID, projectID uint)
 }
 
 func roleForProject(ctx context.Context, p *models.Project, userID uint, users store.UserStore) (string, error) {
-	if p.FreelancerID == userID {
-		return RoleFreelancer, nil
+	if p.ClientID == userID {
+		return RoleClient, nil
 	}
 	u, err := users.GetByID(ctx, userID)
 	if err != nil {
 		return "", err
 	}
-	if strings.EqualFold(u.Email, p.ClientEmail) {
-		return RoleClient, nil
+	if strings.EqualFold(u.Email, p.FreelancerEmail) {
+		return RoleFreelancer, nil
 	}
 	return "", httpx.ErrForbidden
 }
@@ -267,3 +267,4 @@ func (s *DeliverableService) allApproved(ctx context.Context, projectID uint) (b
 	}
 	return true, nil
 }
+
