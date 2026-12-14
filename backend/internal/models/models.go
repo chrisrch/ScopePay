@@ -2,6 +2,15 @@ package models
 
 import "time"
 
+const (
+	RoleClient     = "client"
+	RoleFreelancer = "freelancer"
+)
+
+func IsValidRole(role string) bool {
+	return role == RoleClient || role == RoleFreelancer
+}
+
 type ProjectStatus string
 
 const (
@@ -18,6 +27,7 @@ type MilestoneStatus string
 const (
 	MilestonePending     MilestoneStatus = "pending"
 	MilestoneInReview    MilestoneStatus = "in_review"
+	MilestoneInProgress  MilestoneStatus = "in_progress" // This only available if there is request changes -> Enter this status
 	MilestoneAwaitingPay MilestoneStatus = "awaiting_payment"
 	MilestonePaid        MilestoneStatus = "paid"
 	MilestoneDelivered   MilestoneStatus = "delivered"
@@ -44,6 +54,7 @@ type User struct {
 	ID           uint      `gorm:"primaryKey" json:"id"`
 	Email        string    `gorm:"uniqueIndex;not null" json:"email"`
 	Name         string    `json:"name"`
+	Role         string    `json:"role"`
 	PasswordHash string    `gorm:"not null" json:"-"`
 	CreatedAt    time.Time `json:"createdAt"`
 	UpdatedAt    time.Time `json:"updatedAt"`
@@ -54,6 +65,7 @@ type Project struct {
 	ClientID        uint          `gorm:"index;not null" json:"clientId"`
 	FreelancerName  string        `json:"freelancerName"`
 	FreelancerEmail string        `json:"freelancerEmail"`
+	FreelancerID    uint          `gorm:"index;not null" json:"freelancerId"`
 	RawRequest      string        `gorm:"type:text" json:"rawRequest"`
 	Title           string        `json:"title"`
 	ScopeSummary    string        `gorm:"type:text" json:"scopeSummary"`

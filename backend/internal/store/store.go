@@ -8,7 +8,8 @@ import (
 
 type ProjectStore interface {
 	Create(ctx context.Context, p *models.Project) error
-	ListByOwner(ctx context.Context, ownerID uint) ([]models.Project, error)
+	ListByClient(ctx context.Context, clientID uint) ([]models.Project, error)
+	ListByFreelancerID(ctx context.Context, freelancerID uint) ([]models.Project, error)
 	GetByID(ctx context.Context, id uint) (*models.Project, error)
 	Update(ctx context.Context, p *models.Project) error
 	GetByShareToken(ctx context.Context, token string) (*models.Project, error)
@@ -25,6 +26,7 @@ type MilestoneStore interface {
 	Update(ctx context.Context, m *models.Milestone) error
 	Delete(ctx context.Context, id uint) error
 	GetByID(ctx context.Context, id uint) (*models.Milestone, error)
+	GetDeliverables(ctx context.Context, id uint) ([]models.Deliverable, error)
 	ListByProject(ctx context.Context, projectID uint) ([]models.Milestone, error)
 }
 

@@ -24,13 +24,14 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	r.Use(httpx.RequestID(), gin.Logger(), httpx.Recovery())
 
 	// Databse for project setup
-	projectStore := gormstore.NewProjectStore(database)
-	projectSvc := service.NewProjectService(projectStore)
-	projectHandler := handlers.NewProjectHandler(projectSvc, cfg.PublicBaseURL)
 
 	userStore := gormstore.NewUserStore(database)
 	authSvc := service.NewAuthService(userStore, cfg.JWTSecret)
 	authHandler := handlers.NewAuthHandler(authSvc)
+
+	projectStore := gormstore.NewProjectStore(database)
+	projectSvc := service.NewProjectService(projectStore, userStore)
+	projectHandler := handlers.NewProjectHandler(projectSvc, cfg.PublicBaseURL)
 
 	milestoneStore := gormstore.NewMilestoneStore(database)
 	milestoneSvc := service.NewMilestoneService(milestoneStore, projectStore)
@@ -70,7 +71,7 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	// Project Endpoint
 	projects := r.Group("/projects", auth.RequireAuth(cfg.JWTSecret))
 	projects.POST("", projectHandler.Create)
-	projects.GET("", projectHandler.List)
+	projects.GET("", projectHandler.ListProject)
 	projects.GET("/:id", projectHandler.Get)
 	projects.PATCH("/:id", projectHandler.Update)
 	projects.POST("/:id/send", projectHandler.Send)
