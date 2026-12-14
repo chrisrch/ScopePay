@@ -126,7 +126,7 @@ export default function DeliverablesPanel({
   }
 
   // Stable order so milestone headings match the page's numbering.
-  const ordered = [...deliverables].sort((a, b) => a.milestoneId - b.milestoneId || b.id - a.id);
+  const ordered = [...deliverables].sort((a, b) => b.milestoneId - a.milestoneId || a.id - b.id);
   const byMilestone = new Map<number, Deliverable[]>();
   for (const d of ordered) {
     const list = byMilestone.get(d.milestoneId) ?? [];
@@ -262,7 +262,7 @@ export default function DeliverablesPanel({
         <div className="deliverable-submit">
           {!canSubmit && (
             <p className="block-meta">
-              {allowSubmit
+              {milestones.some((m) => m.status == "delivered")
                 ? "Every milestone has been approved — nothing left to submit."
                 : "You can submit work once the client approves the proposal."}
             </p>
@@ -286,8 +286,17 @@ export default function DeliverablesPanel({
                   >
                     <option value="">Choose a milestone…</option>
                     {milestones.map((m, i) => (
-                      <option key={m.id} value={m.id} disabled={m.status === "delivered"}>
-                        {i + 1}. {m.title}{m.status === "delivered" ? " (approved)" : ""}
+                      <option
+                        key={m.id}
+                        value={m.id}
+                        disabled={m.status === "delivered" || m.status === "in_review"}
+                      >
+                        {i + 1}. {m.title}
+                        {m.status === "delivered"
+                          ? " (approved)"
+                          : m.status === "in_review"
+                            ? " (in review)"
+                            : ""}
                       </option>
                     ))}
                   </select>
@@ -361,6 +370,7 @@ function milestonePillText(status: string) {
     case "awaiting_payment": return "Awaiting payment";
     case "paid": return "Paid";
     case "delivered": return "Approved";
+    case "in_progress": return "In progress";
     default: return "Not started";
   }
 }

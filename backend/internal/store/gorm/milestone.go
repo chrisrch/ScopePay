@@ -39,6 +39,12 @@ func (s *MilestoneStore) GetByID(ctx context.Context, id uint) (*models.Mileston
 	return &out, nil
 }
 
+func (s *MilestoneStore) GetDeliverables(ctx context.Context, id uint) ([]models.Deliverable, error) {
+	var out []models.Deliverable
+	err := s.db.WithContext(ctx).Where("milestone_id = ?", id).Order("\"order\" asc").Find(&out).Error
+	return out, err
+}
+
 func (s *MilestoneStore) Update(ctx context.Context, p *models.Milestone) error {
 	return s.db.WithContext(ctx).Save(p).Error
 }

@@ -20,11 +20,12 @@ export function statusText(status: string): string {
 
 /* ---------- milestone statuses ---------- */
 
-export type MilestoneStatus = "pending" | "in_review" | "awaiting_payment" | "paid" | "delivered";
+export type MilestoneStatus = "pending" | "in_review" | "in_progress" | "awaiting_payment" | "paid" | "delivered";
 
 export const milestoneLabel: Record<MilestoneStatus, string> = {
   pending: "Not started",
   in_review: "In review",
+  in_progress: "In progress",
   awaiting_payment: "Awaiting payment",
   paid: "Paid",
   delivered: "Approved",

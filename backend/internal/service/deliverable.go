@@ -139,6 +139,9 @@ func (s *DeliverableService) Submit(ctx context.Context, userID, projectID uint,
 	if m.Status == models.MilestoneDelivered {
 		return nil, httpx.NewStateError("this milestone is already approved and paid")
 	}
+	if m.Status == models.MilestoneInReview {
+		return nil, httpx.NewStateError("this milestone is still on review")
+	}
 
 	d := &models.Deliverable{
 		ProjectID:   projectID,
@@ -212,6 +215,7 @@ func (s *DeliverableService) review(ctx context.Context, p *models.Project, role
 	now := time.Now()
 	d.ReviewedAt = &now
 	d.ReviewNote = note
+	revision := false
 
 	if approve {
 		d.Status = models.DeliverableApproved
@@ -220,6 +224,7 @@ func (s *DeliverableService) review(ctx context.Context, p *models.Project, role
 			return nil, httpx.NewValidationError(map[string]string{"note": "explain what needs to change"})
 		}
 		d.Status = models.DeliverableChangesRequested
+		revision = true
 	}
 
 	if err := s.deliverables.Update(ctx, d); err != nil {
@@ -230,10 +235,11 @@ func (s *DeliverableService) review(ctx context.Context, p *models.Project, role
 	if err != nil {
 		return nil, err
 	}
+
 	if approve {
 		m.Status = models.MilestoneDelivered
-	} else if m.Status == models.MilestoneInReview {
-		m.Status = models.MilestonePending
+	} else if revision {
+		m.Status = models.MilestoneInProgress
 	}
 	if err := s.milestones.Update(ctx, m); err != nil {
 		return nil, err
@@ -267,4 +273,3 @@ func (s *DeliverableService) allApproved(ctx context.Context, projectID uint) (b
 	}
 	return true, nil
 }
-
