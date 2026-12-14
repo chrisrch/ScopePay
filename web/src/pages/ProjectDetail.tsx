@@ -2,21 +2,27 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { ApiError } from "../api/client";
 import { getProject, sendProject, updateProject, createMilestone, deleteMilestone, type Project, unlockProject } from "../api/projects";
+import { listDeliverables, type Deliverable } from "../api/deliverables";
+import DeliverablesPanel from "../components/DeliverablesPanel";
+import AppNav from "../components/AppNav";
 import { formatMoney } from "../lib/money";
-import { statusText, statusTone } from "../lib/status";
+import { milestoneText, milestoneTone, statusText, statusTone } from "../lib/status";
 
 export default function ProjectDetail() {
   const { id } = useParams();
   const projectId = Number(id);
   const [project, setProject] = useState<Project | null>(null);
+  const [deliverables, setDeliverables] = useState<Deliverable[]>([]);
+  const [viewerRole, setViewerRole] = useState<"client" | "freelancer">("freelancer");
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [form, setForm] = useState({ title: "", clientName: "", clientEmail: "", scopeSummary: "" });
+  const [form, setForm] = useState({ title: "", freelancerName: "", freelancerEmail: "", scopeSummary: "" });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [msForm, setMsForm] = useState({ title: "", amount: "", deliverables: "", acceptanceCriteria: "" });
   const [msError, setMsError] = useState<string | null>(null);
+  const [msSaving, setMsSaving] = useState(false);
 
   useEffect(() => {
     getProject(projectId)
@@ -24,12 +30,34 @@ export default function ProjectDetail() {
       .catch((e) => setError((e as ApiError).error?.message ?? "failed to load"));
   }, [projectId]);
 
+  async function refreshDeliverables() {
+    try {
+      const res = await listDeliverables(projectId);
+      setDeliverables(res.deliverables);
+      setViewerRole(res.viewerRole);
+    } catch {
+      // A project that is still a draft has nothing to list; not worth an alert.
+    }
+  }
+
+  useEffect(() => {
+    if (!projectId) return;
+    refreshDeliverables();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId]);
+
+  // Keep milestone statuses fresh after a client approves work from the share page.
+  async function refreshAll() {
+    const [p] = await Promise.all([getProject(projectId), refreshDeliverables()]);
+    setProject(p);
+  }
+
   useEffect(() => {
     if (!project) return;
     setForm({
       title: project.title,
-      clientName: project.clientName,
-      clientEmail: project.clientEmail,
+      freelancerName: project.freelancerName,
+      freelancerEmail: project.freelancerEmail,
       scopeSummary: project.scopeSummary,
     });
   }, [project]);
@@ -67,6 +95,7 @@ export default function ProjectDetail() {
 
   async function handleAddMilestone() {
     setMsError(null);
+    setMsSaving(true);
     try {
       await createMilestone(projectId, {
         title: msForm.title,
@@ -79,6 +108,8 @@ export default function ProjectDetail() {
     } catch (e) {
       const apiErr = (e as ApiError).error;
       setMsError(Object.values(apiErr?.fields ?? {})[0] ?? apiErr?.message ?? "failed to add milestone");
+    } finally {
+      setMsSaving(false);
     }
   }
 
@@ -148,19 +179,17 @@ export default function ProjectDetail() {
 
   return (
     <main className="ui-shell">
-      <div className="ui-topbar">
-        <Link to="/projects" className="ui-brand"><span className="ui-mark">S</span>ScopePay</Link>
-        <div className="ui-nav">
-          <Link to="/projects" className="btn btn-ghost btn-sm">Back to projects</Link>
-          <span className={`pill pill-${statusTone(project.status)}`}>{statusText(project.status)}</span>
-        </div>
-      </div>
+      <AppNav />
 
       <header className="page-hero">
         <div>
-          <p className="eyebrow">{project.clientName}</p>
-          <h1 className="page-title">{project.title || "Untitled project"}</h1>
-          <p className="page-sub">{project.clientEmail}</p>
+          <Link to="/projects" className="back-link">← All projects</Link>
+          <p className="eyebrow">{project.freelancerName}</p>
+          <div className="title-row">
+            <h1 className="page-title">{project.title || "Untitled project"}</h1>
+            <span className={`pill pill-${statusTone(project.status)}`}>{statusText(project.status)}</span>
+          </div>
+          <p className="page-sub">{project.freelancerEmail}</p>
         </div>
         <div className="page-actions">
           {project.status === "draft" && (
@@ -191,7 +220,7 @@ export default function ProjectDetail() {
       )}
 
       {project.status === "revision_requested" && (
-        <div className="block revision-banner">
+        <div className="revision-banner">
           <div>
             <strong>Client requested changes</strong>
             <p>{project.editRequestNote || "No note provided."}</p>
@@ -211,24 +240,27 @@ export default function ProjectDetail() {
                   value={form.title}
                   onChange={(e) => editForm({ title: e.target.value })}
                   maxLength={200}
+                  disabled={!editable}
                   placeholder="Landing page redesign"
                 />
               </label>
               <div className="field-grid">
                 <label className="field">
-                  Client name
+                  Frelancer name
                   <input
-                    value={form.clientName}
-                    onChange={(e) => editForm({ clientName: e.target.value })}
+                    value={form.freelancerName}
+                    onChange={(e) => editForm({ freelancerName: e.target.value })}
+                    disabled={!editable}
                     required
                   />
                 </label>
                 <label className="field">
-                  Client email
+                  Freelancer email
                   <input
-                    value={form.clientEmail}
-                    onChange={(e) => editForm({ clientEmail: e.target.value })}
+                    value={form.freelancerEmail}
+                    onChange={(e) => editForm({ freelancerEmail: e.target.value })}
                     type="email"
+                    disabled={!editable}
                     required
                   />
                 </label>
@@ -239,6 +271,7 @@ export default function ProjectDetail() {
                   rows={4}
                   value={form.scopeSummary}
                   onChange={(e) => editForm({ scopeSummary: e.target.value })}
+                  disabled={!editable}
                   placeholder="One paragraph the client sees as the scope of work."
                 />
               </label>
@@ -290,6 +323,7 @@ export default function ProjectDetail() {
                     </div>
                     <div className="ms-side">
                       <span className="milestone-amount">{formatMoney(m.amountCents, m.currency)}</span>
+                      <span className={`pill pill-${milestoneTone(m.status)}`}>{milestoneText(m.status)}</span>
                       {editable && m.status === "pending" && (
                         <button className="btn btn-danger btn-sm" onClick={() => handleDeleteMilestone(m.id)}>
                           Delete
@@ -348,21 +382,26 @@ export default function ProjectDetail() {
               </label>
               {msError && <p className="alert">{msError}</p>}
               <div className="form-actions">
-                {editable ? (
-                  <>
-                    <button className="btn btn-primary" onClick={handleAddMilestone} disabled={saving}>
-                      {saving ? "Adding…" : "Add Milestones"}
-                    </button>
-                  </>
-                ) : (
-                  <span className="block-meta">Locked after client approval</span>
-                )}
+                <button className="btn btn-primary" onClick={handleAddMilestone} disabled={msSaving}>
+                  {msSaving ? "Adding…" : "Add Milestones"}
+                </button>
               </div>
             </div>
           </details>
-            : <p className="block-meta">Milestones are locked once the client approves.</p>}`
+            : <p className="block-meta">Milestones are locked once the client approves.</p>}
         </section>
-      </div >
+      </div>
+
+      {project.status !== "draft" && (
+        <DeliverablesPanel
+          projectId={project.id}
+          viewerRole={viewerRole}
+          milestones={milestones}
+          deliverables={deliverables}
+          onChanged={refreshAll}
+          allowSubmit={project.status === "approved" || project.status === "in_progress"}
+        />
+      )}
     </main >
   );
 }

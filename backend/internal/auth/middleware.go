@@ -25,7 +25,8 @@ func RequireAuth(secret string) gin.HandlerFunc {
 			return
 		}
 
-		c.Set(httpx.ContextKeyUserID, id)
+		c.Set(httpx.ContextKeyUserID, id.UserID)
+		c.Set(httpx.ContextKeyUserRole, id.Role)
 		c.Next()
 	}
 }

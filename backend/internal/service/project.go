@@ -13,10 +13,11 @@ import (
 
 type ProjectService struct {
 	projects store.ProjectStore
+	users    store.UserStore
 }
 
-func NewProjectService(projects store.ProjectStore) *ProjectService {
-	return &ProjectService{projects: projects}
+func NewProjectService(projects store.ProjectStore, users store.UserStore) *ProjectService {
+	return &ProjectService{projects: projects, users: users}
 }
 
 func newShareToken() (string, error) {
@@ -28,20 +29,31 @@ func newShareToken() (string, error) {
 	return hex.EncodeToString(b[:]), nil
 }
 
-func (s *ProjectService) Create(ctx context.Context, ownerID uint, req dto.CreateProjectRequest) (*models.Project, error) {
+func (s *ProjectService) Create(ctx context.Context, ownerID uint, role string, req dto.CreateProjectRequest) (*models.Project, error) {
+	if role != models.RoleClient {
+		return nil, httpx.ErrForbidden
+	}
+
 	token, err := newShareToken()
 
 	if err != nil {
 		return nil, err
 	}
 
+	freelancer, err := s.users.GetByEmail(ctx, req.FreelancerEmail)
+
+	if err != nil {
+		return nil, err
+	}
+
 	p := &models.Project{
-		FreelancerID: ownerID,
-		ClientName:   req.ClientName,
-		ClientEmail:  req.ClientEmail,
-		RawRequest:   req.RawRequest,
-		Status:       models.ProjectDraft,
-		ShareToken:   token,
+		ClientID:        ownerID,
+		FreelancerName:  req.FreelancerName,
+		FreelancerEmail: req.FreelancerEmail,
+		FreelancerID:    freelancer.ID,
+		RawRequest:      req.RawRequest,
+		Status:          models.ProjectDraft,
+		ShareToken:      token,
 	}
 
 	err = s.projects.Create(ctx, p)
@@ -52,24 +64,50 @@ func (s *ProjectService) Create(ctx context.Context, ownerID uint, req dto.Creat
 	return p, nil
 }
 
-func (s *ProjectService) Get(ctx context.Context, ownerID uint, id uint) (*models.Project, error) {
+func (s *ProjectService) GetOwned(ctx context.Context, ownerID uint, id uint) (*models.Project, error) {
 	p, err := s.projects.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	if p.FreelancerID != ownerID {
+	if p.ClientID != ownerID {
 		return nil, httpx.ErrForbidden
 	}
 	return p, nil
 }
 
-func (s *ProjectService) List(ctx context.Context, ownerID uint) ([]models.Project, error) {
-	return s.projects.ListByOwner(ctx, ownerID)
+func (s *ProjectService) Get(ctx context.Context, userID uint, role string, id uint) (*models.Project, error) {
+	p, err := s.projects.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	switch role {
+	case models.RoleClient:
+		if p.ClientID != userID {
+			return nil, httpx.ErrForbidden
+		}
+	case models.RoleFreelancer:
+		return nil, httpx.ErrForbidden // TODO: Access via share link instead of getting the details for project
+	default:
+		return nil, httpx.ErrForbidden
+	}
+
+	return p, nil
+}
+
+func (s *ProjectService) ListByRole(ctx context.Context, userID uint, role string) ([]models.Project, error) {
+	switch role {
+	case models.RoleClient:
+		return s.projects.ListByClient(ctx, userID)
+	case models.RoleFreelancer:
+		return s.projects.ListByFreelancerID(ctx, userID)
+	default:
+		return nil, httpx.ErrForbidden
+	}
 }
 
 func (s *ProjectService) Update(ctx context.Context, ownerID, id uint, req dto.UpdateProjectRequest) (*models.Project, error) {
-
-	p, err := s.Get(ctx, ownerID, id)
+	p, err := s.GetOwned(ctx, ownerID, id)
 
 	if err != nil {
 		return nil, err
@@ -79,16 +117,16 @@ func (s *ProjectService) Update(ctx context.Context, ownerID, id uint, req dto.U
 		return nil, httpx.ErrConflict
 	}
 
-	if req.ClientName != nil {
-		p.ClientName = *req.ClientName
+	if req.FreelancerName != nil {
+		p.FreelancerName = *req.FreelancerName
 	}
 
 	if req.Title != nil {
 		p.Title = *req.Title
 	}
 
-	if req.ClientEmail != nil {
-		p.ClientEmail = *req.ClientEmail
+	if req.FreelancerEmail != nil {
+		p.FreelancerEmail = *req.FreelancerEmail
 	}
 
 	if req.RawRequest != nil {
@@ -107,7 +145,7 @@ func (s *ProjectService) Update(ctx context.Context, ownerID, id uint, req dto.U
 }
 
 func (s *ProjectService) Send(ctx context.Context, ownerID, id uint) (*models.Project, error) {
-	p, err := s.Get(ctx, ownerID, id)
+	p, err := s.GetOwned(ctx, ownerID, id)
 	if err != nil {
 		return nil, err
 	}
@@ -130,7 +168,7 @@ func (s *ProjectService) Send(ctx context.Context, ownerID, id uint) (*models.Pr
 }
 
 func (s *ProjectService) Unlock(ctx context.Context, ownerID, id uint) (*models.Project, error) {
-	p, err := s.Get(ctx, ownerID, id)
+	p, err := s.GetOwned(ctx, ownerID, id)
 	if err != nil {
 		return nil, err
 	}

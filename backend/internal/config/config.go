@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 	"os"
+	"strconv"
 )
 
 type Config struct {
@@ -12,6 +13,8 @@ type Config struct {
 	DBDSN         string
 	PublicBaseURL string
 	JWTSecret     string
+	UploadDir     string
+	MaxUploadMB   int64
 }
 
 func Validate(cfg Config) error {
@@ -32,6 +35,8 @@ func Load() Config {
 		DBDSN:         env("DB_DSN", "scope_pay.db"),
 		PublicBaseURL: env("PUBLIC_BASE_URL", "http://localhost:5173"),
 		JWTSecret:     env("JWT_SECRET", ""),
+		UploadDir:     env("UPLOAD_DIR", "uploads"),
+		MaxUploadMB:   envInt("MAX_UPLOAD_MB", 25),
 	}
 
 	if err := Validate(cfg); err != nil {
@@ -46,4 +51,16 @@ func env(key, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+func envInt(key string, fallback int64) int64 {
+	v := os.Getenv(key)
+	if v == "" {
+		return fallback
+	}
+	n, err := strconv.ParseInt(v, 10, 64)
+	if err != nil || n <= 0 {
+		return fallback
+	}
+	return n
 }

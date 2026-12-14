@@ -5,16 +5,18 @@ import (
 
 	"github.com/gadzz/scopepay/internal/dto"
 	"github.com/gadzz/scopepay/internal/httpx"
+	"github.com/gadzz/scopepay/internal/models"
 	"github.com/gadzz/scopepay/internal/service"
 	"github.com/gin-gonic/gin"
 )
 
 type ShareHandler struct {
-	svc *service.ShareService
+	svc          *service.ShareService
+	deliverables *service.DeliverableService
 }
 
-func NewShareHandler(svc *service.ShareService) *ShareHandler {
-	return &ShareHandler{svc: svc}
+func NewShareHandler(svc *service.ShareService, deliverables *service.DeliverableService) *ShareHandler {
+	return &ShareHandler{svc: svc, deliverables: deliverables}
 }
 
 func (h *ShareHandler) Get(c *gin.Context) {
@@ -23,12 +25,12 @@ func (h *ShareHandler) Get(c *gin.Context) {
 		return
 	}
 
-	p, err := h.svc.Get(c.Request.Context(), c.Param("token"), ownerID)
+	p, role, err := h.svc.Get(c.Request.Context(), c.Param("token"), ownerID)
 	if err != nil {
 		httpx.WriteError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, dto.NewShareProjectResponse(p))
+	h.respond(c, p, role)
 }
 
 func (h *ShareHandler) Approve(c *gin.Context) {
@@ -37,12 +39,12 @@ func (h *ShareHandler) Approve(c *gin.Context) {
 		return
 	}
 
-	p, err := h.svc.Approve(c.Request.Context(), c.Param("token"), ownerID)
+	p, role, err := h.svc.Approve(c.Request.Context(), c.Param("token"), ownerID)
 	if err != nil {
 		httpx.WriteError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, dto.NewShareProjectResponse(p))
+	h.respond(c, p, role)
 }
 
 func (h *ShareHandler) RequestChanges(c *gin.Context) {
@@ -57,10 +59,21 @@ func (h *ShareHandler) RequestChanges(c *gin.Context) {
 		return
 	}
 
-	p, err := h.svc.RequestChanges(c.Request.Context(), c.Param("token"), userID, req.Note)
+	p, role, err := h.svc.RequestChanges(c.Request.Context(), c.Param("token"), userID, req.Note)
 	if err != nil {
 		httpx.WriteError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, dto.NewShareProjectResponse(p))
+	h.respond(c, p, role)
+}
+
+// respond builds the share payload, including the project's deliverables, so
+// every share mutation returns a complete view for the page to re-render.
+func (h *ShareHandler) respond(c *gin.Context, p *models.Project, role string) {
+	items, err := h.deliverables.ListAs(c.Request.Context(), p.ID)
+	if err != nil {
+		httpx.WriteError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, dto.NewShareProjectResponse(p, role, items))
 }

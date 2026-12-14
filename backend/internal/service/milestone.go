@@ -24,7 +24,7 @@ func (s *MilestoneService) editableProject(ctx context.Context, ownerID, project
 		return nil, err
 	}
 
-	if p.FreelancerID != ownerID {
+	if p.ClientID != ownerID {
 		return nil, httpx.ErrForbidden
 	}
 
@@ -139,7 +139,7 @@ func (s *MilestoneService) List(ctx context.Context, ownerID, projectID uint) ([
 	if err != nil {
 		return nil, err
 	}
-	if p.FreelancerID != ownerID {
+	if p.ClientID != ownerID {
 		return nil, httpx.ErrForbidden
 	}
 	return s.milestones.ListByProject(ctx, projectID)

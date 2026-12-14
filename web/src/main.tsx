@@ -8,11 +8,13 @@ import Register from "./pages/Register";
 import "./styles.css";
 import "./styles/ui.css";
 import "./styles/app.css";
+import "./styles/deliverables.css";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Projects from "./pages/Projects";
 import NewProject from "./pages/NewProject";
 import ProjectDetail from "./pages/ProjectDetail";
 import Share from "./pages/Share";
+import Deliverables from "./pages/Deliverables";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -27,6 +29,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/projects" element={<Projects />} />
             <Route path="/projects/new" element={<NewProject />} />
             <Route path="/projects/:id" element={<ProjectDetail />} />
+            <Route path="/deliverables" element={<Deliverables />} />
           </Route>
         </Routes>
       </AuthProvider>

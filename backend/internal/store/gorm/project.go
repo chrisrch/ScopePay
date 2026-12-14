@@ -45,9 +45,32 @@ func (s *ProjectStore) GetByID(ctx context.Context, id uint) (*models.Project, e
 	return &out, nil
 }
 
-func (s *ProjectStore) ListByOwner(ctx context.Context, ownerID uint) ([]models.Project, error) {
+// ListByClient returns the projects the user owns as a client.
+func (s *ProjectStore) ListByClient(ctx context.Context, clientID uint) ([]models.Project, error) {
 	var out []models.Project
-	err := s.db.WithContext(ctx).Preload("Milestones").Where("freelancer_id = ?", ownerID).Order("created_at desc").Find(&out).Error
+
+	err := s.db.WithContext(ctx).
+		Preload("Milestones").
+		Where("client_id = ?", clientID).
+		Order("created_at DESC").
+		Find(&out).Error
+
+	return out, err
+}
+
+// ListByFreelancerEmail returns the projects where the user is the invited
+// freelancer. Projects reference the freelancer by email, so the match is
+// case-insensitive to tolerate mixed-case input.
+func (s *ProjectStore) ListByFreelancerID(ctx context.Context, freelancerID uint) ([]models.Project, error) {
+	var out []models.Project
+
+	err := s.db.WithContext(ctx).
+		Preload("Milestones").
+		Where("freelancer_id = ?", freelancerID).
+		Where("status != ?", "draft").
+		Order("created_at DESC").
+		Find(&out).Error
+
 	return out, err
 }
 

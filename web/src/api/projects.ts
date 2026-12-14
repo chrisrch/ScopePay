@@ -17,8 +17,8 @@ export type Milestone = {
 
 export type Project = {
   id: number;
-  clientName: string;
-  clientEmail: string;
+  freelancerName: string;
+  freelancerEmail: string;
   rawRequest: string;
   title: string;
   scopeSummary: string;
@@ -44,7 +44,7 @@ export function getProject(id: number): Promise<Project> {
   });
 }
 
-export function createProject(body: { clientName: string; clientEmail: string; rawRequest: string }): Promise<Project> {
+export function createProject(body: { freelancerName: string; freelancerEmail: string; rawRequest: string }): Promise<Project> {
   return request<Project>("/projects", {
     method: "POST",
     headers: authHeaders(),
@@ -52,7 +52,7 @@ export function createProject(body: { clientName: string; clientEmail: string; r
   });
 }
 
-export function updateProject(id: number, body: Partial<Pick<Project, "clientName" | "clientEmail" | "rawRequest" | "title" | "scopeSummary">>): Promise<Project> {
+export function updateProject(id: number, body: Partial<Pick<Project, "freelancerName" | "freelancerEmail" | "rawRequest" | "title" | "scopeSummary">>): Promise<Project> {
   return request<Project>(`/projects/${id}`, {
     method: "PATCH",
     headers: authHeaders(),

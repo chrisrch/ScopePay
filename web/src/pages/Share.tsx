@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import type { ApiError } from "../api/client";
 import { approveShare, getShare, requestChanges, type ShareProject } from "../api/share";
+import DeliverablesPanel from "../components/DeliverablesPanel";
 import { formatMoney } from "../lib/money";
-import { statusText, statusTone } from "../lib/status";
+import { milestoneText, milestoneTone, statusText, statusTone } from "../lib/status";
 import "../styles/share.css";
 
 export default function Share() {
@@ -13,6 +14,11 @@ export default function Share() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [showRequest, setShowRequest] = useState(false);
+
+  async function refresh() {
+    if (!token) return;
+    setData(await getShare(token));
+  }
 
   useEffect(() => {
     if (!token) return;
@@ -40,6 +46,8 @@ export default function Share() {
     setError(null);
     try {
       setData(await requestChanges(token, note));
+      setShowRequest(false);
+      setNote("");
     } catch (e) {
       setError((e as ApiError).error?.message ?? "failed to request changes");
     } finally {
@@ -53,9 +61,9 @@ export default function Share() {
         <div className="ui-topbar">
           <span className="ui-brand"><span className="ui-mark">S</span>ScopePay</span>
         </div>
-        <div className="share-hero">
-          <h1 className="share-title">Proposal unavailable</h1>
-          <p className="share-sub">{error}</p>
+        <div className="empty-state">
+          <h2>Proposal unavailable</h2>
+          <p>{error}</p>
         </div>
       </main>
     );
@@ -79,13 +87,16 @@ export default function Share() {
     <main className="ui-shell share-page">
       <div className="ui-topbar">
         <span className="ui-brand"><span className="ui-mark">S</span>ScopePay</span>
-        <span className={`pill pill-${statusTone(data.status)}`}>{statusText(data.status)}</span>
+        <div className="ui-nav">
+          <span className="pill">{data.viewerRole === "client" ? "Client view" : "Freelancer view"}</span>
+          <span className={`pill pill-${statusTone(data.status)}`}>{statusText(data.status)}</span>
+        </div>
       </div>
 
       <header className="share-hero">
         <p className="eyebrow">Project proposal</p>
         <h1 className="share-title">{data.title || "Untitled project"}</h1>
-        <p className="share-sub">Prepared for {data.clientName}</p>
+        <p className="share-sub">Prepared for {data.freelancerName}</p>
       </header>
 
       {error && <p className="alert">{error}</p>}
@@ -120,7 +131,10 @@ export default function Share() {
                       <span className="milestone-meta">Accepted when: {m.acceptanceCriteria}</span>
                     )}
                   </div>
-                  <span className="milestone-amount">{formatMoney(m.amountCents, m.currency)}</span>
+                  <div className="ms-side">
+                    <span className="milestone-amount">{formatMoney(m.amountCents, m.currency)}</span>
+                    <span className={`pill pill-${milestoneTone(m.status)}`}>{milestoneText(m.status)}</span>
+                  </div>
                 </li>
               ))}
             </ol>
@@ -133,17 +147,64 @@ export default function Share() {
         )}
       </section>
 
+      {data.status !== "draft" && data.status !== "sent" && (
+        <DeliverablesPanel
+          projectId={data.id}
+          viewerRole={data.viewerRole}
+          milestones={data.milestones}
+          deliverables={data.deliverables}
+          onChanged={refresh}
+          allowSubmit={data.status === "approved" || data.status === "in_progress"}
+        />
+      )}
+
       <div className="share-actions">
-        {data.status === "sent" && (
+        {data.status === "sent" && data.viewerRole === "freelancer" && (
           <>
             <div className="share-actions-copy">
               <strong>Ready to proceed?</strong>
               <p>Approving confirms the scope and milestone amounts above.</p>
             </div>
+
             <button className="share-cta" onClick={handleApprove} disabled={busy}>
               {busy ? "Approving…" : "Approve proposal"}
             </button>
+
+            {!showRequest && (
+              <button className="btn btn-sm" onClick={() => setShowRequest(true)}>Request changes instead</button>
+            )}
           </>
+        )}
+
+        {data.status === "sent" && data.viewerRole === "client" && (
+          <>
+            <div className="share-actions-copy">
+              <strong>Sent to {data.freelancerName}</strong>
+              <p>Waiting for review and approval. You can still request changes.</p>
+            </div>
+            <button className="btn btn-sm" onClick={() => setShowRequest(true)}>Request changes</button>
+          </>
+        )}
+
+        {showRequest && (
+          <div className="share-request">
+            <label className="field">
+              What should change?
+              <textarea
+                rows={3}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="e.g. split milestone 2, and add a final QA pass"
+                maxLength={2000}
+              />
+            </label>
+            <div className="form-actions">
+              <button className="btn btn-ghost btn-sm" onClick={() => setShowRequest(false)}>Cancel</button>
+              <button className="btn btn-sm" onClick={handleRequestChanges} disabled={busy}>
+                {busy ? "Sending…" : "Send request"}
+              </button>
+            </div>
+          </div>
         )}
 
         {data.status === "approved" && (
@@ -153,26 +214,7 @@ export default function Share() {
               Proposal approved — milestones can now be invoiced.
             </div>
 
-            {showRequest ? (
-              <div className="share-request">
-                <label className="field">
-                  What should change?
-                  <textarea
-                    rows={3}
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    placeholder="e.g. split milestone 2, and add a final QA pass"
-                    maxLength={2000}
-                  />
-                </label>
-                <div className="form-actions">
-                  <button className="btn btn-ghost btn-sm" onClick={() => setShowRequest(false)}>Cancel</button>
-                  <button className="btn btn-sm" onClick={handleRequestChanges} disabled={busy}>
-                    {busy ? "Sending…" : "Send request"}
-                  </button>
-                </div>
-              </div>
-            ) : (
+            {!showRequest && (
               <button className="btn btn-sm" onClick={() => setShowRequest(true)}>Request changes</button>
             )}
           </>

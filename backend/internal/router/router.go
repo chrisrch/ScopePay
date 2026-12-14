@@ -24,20 +24,26 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	r.Use(httpx.RequestID(), gin.Logger(), httpx.Recovery())
 
 	// Databse for project setup
-	projectStore := gormstore.NewProjectStore(database)
-	projectSvc := service.NewProjectService(projectStore)
-	projectHandler := handlers.NewProjectHandler(projectSvc, cfg.PublicBaseURL)
 
 	userStore := gormstore.NewUserStore(database)
 	authSvc := service.NewAuthService(userStore, cfg.JWTSecret)
 	authHandler := handlers.NewAuthHandler(authSvc)
+
+	projectStore := gormstore.NewProjectStore(database)
+	projectSvc := service.NewProjectService(projectStore, userStore)
+	projectHandler := handlers.NewProjectHandler(projectSvc, cfg.PublicBaseURL)
 
 	milestoneStore := gormstore.NewMilestoneStore(database)
 	milestoneSvc := service.NewMilestoneService(milestoneStore, projectStore)
 	milestoneHandler := handlers.NewMilestoneHandler(milestoneSvc)
 
 	shareSvc := service.NewShareService(projectStore, userStore)
-	shareHandler := handlers.NewShareHandler(shareSvc)
+
+	deliverableStore := gormstore.NewDeliverableStore(database)
+	deliverableSvc := service.NewDeliverableService(deliverableStore, projectStore, milestoneStore, userStore)
+	deliverableHandler := handlers.NewDeliverableHandler(deliverableSvc, cfg.UploadDir, cfg.MaxUploadMB)
+
+	shareHandler := handlers.NewShareHandler(shareSvc, deliverableSvc)
 
 	origins := []string{"http://localhost:5173"}
 	if v := os.Getenv("CORS_ORIGINS"); v != "" {
@@ -65,7 +71,7 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	// Project Endpoint
 	projects := r.Group("/projects", auth.RequireAuth(cfg.JWTSecret))
 	projects.POST("", projectHandler.Create)
-	projects.GET("", projectHandler.List)
+	projects.GET("", projectHandler.ListProject)
 	projects.GET("/:id", projectHandler.Get)
 	projects.PATCH("/:id", projectHandler.Update)
 	projects.POST("/:id/send", projectHandler.Send)
@@ -74,6 +80,11 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	projects.PATCH("/:id/milestones/:mid", milestoneHandler.Update)
 	projects.DELETE("/:id/milestones/:mid", milestoneHandler.Delete)
 	projects.POST("/:id/unlock", projectHandler.Unlock)
+	projects.GET("/:id/deliverables", deliverableHandler.List)
+	projects.POST("/:id/deliverables", deliverableHandler.Submit)
+	projects.GET("/:id/deliverables/:did/file", deliverableHandler.File)
+	projects.POST("/:id/deliverables/:did/approve", deliverableHandler.Review)
+	projects.POST("/:id/deliverables/:did/request-changes", deliverableHandler.RequestChanges)
 
 	// User & Auth Endpoint
 	r.POST("/auth/register", authHandler.Register)

@@ -1,6 +1,6 @@
 import { request } from "./client";
 
-export type User = { id: number; email: string; name: string };
+export type User = { id: number; email: string; name: string; role: string };
 const TOKEN_KEY = "scopepay_token";
 
 export function getToken() {
@@ -20,11 +20,11 @@ export function authHeaders(): HeadersInit {
   return { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) }
 }
 
-export async function register(email: string, name: string, password: string): Promise<User> {
+export async function register(email: string, name: string, role: string, password: string): Promise<User> {
   return request<User>("/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, name, password }),
+    body: JSON.stringify({ email, name, role, password }),
   });
 }
 

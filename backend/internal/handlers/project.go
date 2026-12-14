@@ -26,6 +26,11 @@ func (h *ProjectHandler) Create(c *gin.Context) {
 		return
 	}
 
+	role, ok := currentUserRole(c)
+	if !ok {
+		return
+	}
+
 	var req dto.CreateProjectRequest
 	err := httpx.BindJSON(c, &req)
 	if err != nil {
@@ -33,7 +38,7 @@ func (h *ProjectHandler) Create(c *gin.Context) {
 		return
 	}
 
-	p, err := h.svc.Create(c.Request.Context(), ownerID, req)
+	p, err := h.svc.Create(c.Request.Context(), ownerID, role, req)
 	if err != nil {
 		httpx.WriteError(c, err)
 		return
@@ -42,7 +47,12 @@ func (h *ProjectHandler) Create(c *gin.Context) {
 }
 
 func (h *ProjectHandler) Get(c *gin.Context) {
-	ownerID, ok := currentUserID(c)
+	userID, ok := currentUserID(c)
+	if !ok {
+		return
+	}
+
+	role, ok := currentUserRole(c)
 	if !ok {
 		return
 	}
@@ -54,7 +64,7 @@ func (h *ProjectHandler) Get(c *gin.Context) {
 		})
 		return
 	}
-	p, err := h.svc.Get(c.Request.Context(), ownerID, uint(id64))
+	p, err := h.svc.Get(c.Request.Context(), userID, role, uint(id64))
 
 	if err != nil {
 		httpx.WriteError(c, err)
@@ -64,13 +74,18 @@ func (h *ProjectHandler) Get(c *gin.Context) {
 	c.JSON(http.StatusOK, p)
 }
 
-func (h *ProjectHandler) List(c *gin.Context) {
-	ownerID, ok := currentUserID(c)
+func (h *ProjectHandler) ListProject(c *gin.Context) {
+	userID, ok := currentUserID(c)
 	if !ok {
 		return
 	}
 
-	projects, err := h.svc.List(c.Request.Context(), ownerID)
+	role, ok := currentUserRole(c)
+	if !ok {
+		return
+	}
+
+	projects, err := h.svc.ListByRole(c.Request.Context(), userID, role)
 	if err != nil {
 		httpx.WriteError(c, err)
 		return
@@ -143,6 +158,16 @@ func currentUserID(c *gin.Context) (uint, bool) {
 		})
 	}
 	return id, ok
+}
+
+func currentUserRole(c *gin.Context) (string, bool) {
+	role, ok := httpx.UserRole(c)
+	if !ok {
+		httpx.Error(c, http.StatusUnauthorized, httpx.ErrorBody{
+			Code: httpx.CodeUnauthorized, Message: "unauthenticated",
+		})
+	}
+	return role, ok
 }
 
 func (h *ProjectHandler) Unlock(c *gin.Context) {
