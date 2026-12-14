@@ -3,12 +3,18 @@ import { Link } from "react-router-dom";
 import { type ApiError } from "../api/client";
 import AppNav from "../components/AppNav";
 import { listProjects, type Project } from "../api/projects";
+import { useAuth } from "../auth/AuthContext";
 import { formatMoney } from "../lib/money";
 import { statusText, statusTone } from "../lib/status";
 
 export default function Projects() {
+  const { user } = useAuth();
   const [items, setItems] = useState<Project[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // user is null until /auth/me resolves, so role is unknown on first render.
+  const roleKnown = user !== null;
+  const isFreelancer = user?.role === "freelancer";
 
   useEffect(() => {
     listProjects()
@@ -18,6 +24,16 @@ export default function Projects() {
 
   function totalCents(p: Project) {
     return (p.milestones ?? []).reduce((sum, m) => sum + m.amountCents, 0);
+  }
+
+  // Freelancers review a proposal on the share page and cannot open the project
+  // workspace at all — the backend forbids it. Clients open the detail workspace
+  // where they can edit scope and milestones.
+  function projectHref(p: Project): string | null {
+    if (isFreelancer) {
+      return p.shareToken ? `/share/${p.shareToken}` : null;
+    }
+    return `/projects/${p.id}`;
   }
 
   const stats = useMemo(() => {
@@ -41,12 +57,18 @@ export default function Projects() {
           <p className="eyebrow">Workspace</p>
           <h1 className="page-title">Projects</h1>
           <p className="page-sub">
-            {items
-              ? `${stats.total} ${stats.total === 1 ? "proposal" : "proposals"} with milestone payments`
-              : "Loading your proposals…"}
+            {!roleKnown
+              ? "Loading your proposals…"
+              : items
+                ? isFreelancer
+                  ? `${stats.total} ${stats.total === 1 ? "proposal" : "proposals"} you were invited to review`
+                  : `${stats.total} ${stats.total === 1 ? "proposal" : "proposals"} with milestone payments`
+                : "Loading your proposals…"}
           </p>
         </div>
-        <Link to="/projects/new" className="btn btn-primary">New project</Link>
+        {!isFreelancer && (
+          <Link to="/projects/new" className="btn btn-primary">New project</Link>
+        )}
       </header>
 
       {error && <p className="alert">{error}</p>}
@@ -82,8 +104,10 @@ export default function Projects() {
         <div className="project-grid">
           {items.map((p) => {
             const milestones = p.milestones ?? [];
-            return (
-              <Link to={`/projects/${p.id}`} className="project-card" key={p.id}>
+            const href = projectHref(p);
+
+            const body = (
+              <>
                 <div className="project-card-top">
                   <h2>{p.title || p.freelancerName}</h2>
                   <span className={`pill pill-${statusTone(p.status)}`}>{statusText(p.status)}</span>
@@ -101,15 +125,35 @@ export default function Projects() {
                     {" · "}
                     {formatMoney(totalCents(p), milestones[0]?.currency ?? "USD")}
                   </span>
-                  <span className="project-card-arrow">→</span>
+                  {href && <span className="project-card-arrow">→</span>}
                 </div>
+              </>
+            );
+
+            // A malformed row (freelancer invited to a project with no share
+            // token) has nowhere to go, so it renders as a plain card.
+            if (!href) {
+              return <div className="project-card is-static" key={p.id}>{body}</div>;
+            }
+
+            return (
+              <Link to={href} className="project-card" key={p.id}>
+                {body}
               </Link>
             );
           })}
         </div>
       )}
 
-      {items?.length === 0 && (
+      {roleKnown && isFreelancer && items?.length === 0 && (
+        <div className="empty-state">
+          <h2>No projects yet</h2>
+          <p>When a client shares a proposal with you, it will appear here.</p>
+          <p>Nothing is waiting on you right now.</p>
+        </div>
+      )}
+
+      {roleKnown && !isFreelancer && items?.length === 0 && (
         <div className="empty-state">
           <h2>No projects yet</h2>
           <p>Start with the client's request — you can turn it into scoped milestones next.</p>

@@ -190,9 +190,6 @@
     padding: 0.3rem 0.5rem;
     font-size: 0.83rem;
   }
-  .ui-nav .nav-status {
-    display: none;
-  }
 }
 
 /* ---------- page hero ---------- */
@@ -230,6 +227,18 @@
   font-weight: 700;
   color: var(--ink);
   overflow-wrap: anywhere;
+}
+
+/* Title plus its status pill, kept on one line but allowed to wrap. */
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.title-row .pill {
+  margin-bottom: 0.15rem;
 }
 
 .page-sub {
@@ -296,7 +305,7 @@
 .pill-draft              { background: #f2f4f8; color: #566274; border-color: #e4e7ee; }
 .pill-sent               { background: var(--accent-soft); color: var(--accent-soft-ink); border-color: var(--accent-line); }
 .pill-approved           { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-line); }
-.pill-in_progress        { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-line); }
+.pill-in_progress        { background: #fff0f3; color: #be185d; border-color: #fbcfe8; }
 .pill-complete           { background: #f4f1ff; color: #5b21b6; border-color: #e2d9fb; }
 .pill-revision_requested { background: #fff6ed; color: #b54708; border-color: #f8dfc4; }
 .pill-in_review          { background: var(--info-soft); color: var(--info); border-color: var(--info-line); }

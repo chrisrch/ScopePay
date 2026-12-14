@@ -9,6 +9,7 @@ export default function Register() {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState<"client" | "freelancer">("freelancer");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
@@ -18,7 +19,7 @@ export default function Register() {
     setError(null);
     setSubmitting(true);
     try {
-      await register(email, name, password);
+      await register(email, name, role, password);
       await login(email, password);
       navigate("/projects");
     } catch (err) {
@@ -79,6 +80,24 @@ export default function Register() {
               placeholder="At least 8 characters"
             />
           </label>
+
+          <div className="role-selector">
+            <button
+              type="button"
+              className={role === "client" ? "active" : ""}
+              onClick={() => setRole("client")}
+            >
+              Client
+            </button>
+
+            <button
+              type="button"
+              className={role === "freelancer" ? "active" : ""}
+              onClick={() => setRole("freelancer")}
+            >
+              Freelancer
+            </button>
+          </div>
 
           {error && <p className="form-error">{error}</p>}
 

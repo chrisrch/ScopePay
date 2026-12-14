@@ -179,15 +179,16 @@ export default function ProjectDetail() {
 
   return (
     <main className="ui-shell">
-      <AppNav>
-        <span className={`pill nav-status pill-${statusTone(project.status)}`}>{statusText(project.status)}</span>
-      </AppNav>
+      <AppNav />
 
       <header className="page-hero">
         <div>
           <Link to="/projects" className="back-link">← All projects</Link>
           <p className="eyebrow">{project.freelancerName}</p>
-          <h1 className="page-title">{project.title || "Untitled project"}</h1>
+          <div className="title-row">
+            <h1 className="page-title">{project.title || "Untitled project"}</h1>
+            <span className={`pill pill-${statusTone(project.status)}`}>{statusText(project.status)}</span>
+          </div>
           <p className="page-sub">{project.freelancerEmail}</p>
         </div>
         <div className="page-actions">

@@ -85,6 +85,31 @@
   text-decoration: underline;
 }
 
+.role-selector {
+  display: flex;
+  padding: 4px;
+  gap: 4px;
+  background: #f1f5f9;
+  border-radius: 999px;
+}
+
+.role-selector button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.role-selector button.active {
+  background: white;
+  color: #0f172a;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+
 /* ---------- landing / overview ---------- */
 
 .landing {
@@ -320,6 +345,24 @@
 
 .project-card:active {
   transform: translateY(1px);
+}
+
+/* A card with nowhere to navigate — no hover lift, no pointer affordance. */
+.project-card.is-static {
+  cursor: default;
+}
+
+.project-card.is-static:hover {
+  border-color: var(--line);
+  box-shadow: var(--shadow-xs);
+}
+
+.project-card.is-static:hover::after {
+  opacity: 0;
+}
+
+.project-card.is-static:active {
+  transform: none;
 }
 
 .project-card-top {
