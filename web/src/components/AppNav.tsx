@@ -30,7 +30,14 @@ export default function AppNav({ children }: AppNavProps) {
       </nav>
 
       <div className="ui-user">
-        {user && <span className="ui-user-email" title={user.email}>{user.email}</span>}
+        {user && (
+          <>
+            <span className="ui-avatar" aria-hidden="true">
+              {(user.name || user.email).charAt(0).toUpperCase()}
+            </span>
+            <span className="ui-user-email" title={user.email}>{user.email}</span>
+          </>
+        )}
         <button
           className="btn btn-ghost btn-sm"
           type="button"
