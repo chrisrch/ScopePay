@@ -19,6 +19,8 @@ type UserStore interface {
 	Create(ctx context.Context, u *models.User) error
 	GetByEmail(ctx context.Context, email string) (*models.User, error)
 	GetByID(ctx context.Context, id uint) (*models.User, error)
+	GetByName(ctx context.Context, role, name string) ([]models.User, error)
+	GetByIDRole(ctx context.Context, role string, id uint) (*models.User, error)
 }
 
 type MilestoneStore interface {

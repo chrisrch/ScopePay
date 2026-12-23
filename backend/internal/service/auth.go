@@ -23,7 +23,7 @@ func NewAuthService(users store.UserStore, secret string) *AuthService {
 func (s *AuthService) Register(ctx context.Context, req dto.RegisterRequest) (*models.User, error) {
 
 	email := strings.ToLower(strings.TrimSpace(req.Email))
-
+	name := strings.TrimSpace(req.Name)
 	role := strings.ToLower(strings.TrimSpace(req.Role))
 	if !models.IsValidRole(role) {
 		return nil, httpx.NewValidationError(map[string]string{"role": "role must be client or freelancer"})
@@ -35,7 +35,7 @@ func (s *AuthService) Register(ctx context.Context, req dto.RegisterRequest) (*m
 		return nil, err
 	}
 
-	u := &models.User{Email: email, Name: req.Name, Role: role, PasswordHash: hash}
+	u := &models.User{Email: email, Name: name, Role: role, PasswordHash: hash}
 	err = s.users.Create(ctx, u)
 
 	if err != nil {
