@@ -246,7 +246,7 @@ export default function ProjectDetail() {
               </label>
               <div className="field-grid">
                 <label className="field">
-                  Frelancer name
+                  Freelancer name
                   <input
                     value={form.freelancerName}
                     onChange={(e) => editForm({ freelancerName: e.target.value })}
@@ -383,7 +383,7 @@ export default function ProjectDetail() {
               {msError && <p className="alert">{msError}</p>}
               <div className="form-actions">
                 <button className="btn btn-primary" onClick={handleAddMilestone} disabled={msSaving}>
-                  {msSaving ? "Adding…" : "Add Milestones"}
+                  {msSaving ? "Adding…" : "Add milestone"}
                 </button>
               </div>
             </div>

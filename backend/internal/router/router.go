@@ -28,6 +28,8 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	userStore := gormstore.NewUserStore(database)
 	authSvc := service.NewAuthService(userStore, cfg.JWTSecret)
 	authHandler := handlers.NewAuthHandler(authSvc)
+	userSvc := service.NewUserService(userStore)
+	userHandler := handlers.NewUserHandler(userSvc)
 
 	projectStore := gormstore.NewProjectStore(database)
 	projectSvc := service.NewProjectService(projectStore, userStore)
@@ -90,6 +92,10 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	r.POST("/auth/register", authHandler.Register)
 	r.POST("/auth/login", authHandler.Login)
 	r.GET("/auth/me", auth.RequireAuth(cfg.JWTSecret), authHandler.Me)
+
+	users := r.Group("/users", auth.RequireAuth(cfg.JWTSecret))
+	users.POST("", userHandler.ListByName) // BindJSON → POST; or switch to GET ?name=
+	users.GET("/:id", userHandler.GetUser)
 
 	// Share Token
 	share := r.Group("/share", auth.RequireAuth(cfg.JWTSecret))

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { type ApiError } from "../api/client";
 import AppNav from "../components/AppNav";
+import { useAuth } from "../auth/AuthContext";
 import { listProjects, type Project } from "../api/projects";
 import { listDeliverables, type Deliverable } from "../api/deliverables";
 import { deliverableText, statusText, statusTone } from "../lib/status";
@@ -14,6 +15,8 @@ type ProjectDeliverables = {
 type Filter = "all" | "in_review" | "changes_requested" | "approved";
 
 export default function Deliverables() {
+  const { user } = useAuth();
+  const isFreelancer = user?.role === "freelancer";
   const [rows, setRows] = useState<ProjectDeliverables[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
@@ -73,7 +76,7 @@ export default function Deliverables() {
             {counts.in_review > 0 && ` ${counts.in_review} awaiting client review.`}
           </p>
         </div>
-        <Link to="/projects/new" className="btn btn-primary">New project</Link>
+        {!isFreelancer && <Link to="/projects/new" className="btn btn-primary">New project</Link>}
       </header>
 
       {error && <p className="alert">{error}</p>}
@@ -119,9 +122,15 @@ export default function Deliverables() {
 
       {rows && visible.length > 0 && (
         <ul className="inbox-list">
-          {visible.map(({ project, deliverable }) => (
-            <li key={`${project.id}-${deliverable.id}`}>
-              <Link to={`/projects/${project.id}`} className="inbox-item">
+          {visible.map(({ project, deliverable }) => {
+            const href = isFreelancer
+              ? project.shareToken
+                ? `/share/${project.shareToken}`
+                : null
+              : `/projects/${project.id}`;
+
+            const body = (
+              <>
                 <span className={`inbox-rail is-${deliverable.status}`} aria-hidden="true" />
                 <div className="inbox-main">
                   <div className="inbox-title">
@@ -130,10 +139,10 @@ export default function Deliverables() {
                   </div>
                   <p className="inbox-sub">
                     <span className="inbox-project">{project.title || project.rawRequest}</span>
-                    {project.title && project.clientName && (
+                    {project.title && project.freelancerName && (
                       <>
                         <span className="dot">·</span>
-                        <span>{project.clientName}</span>
+                        <span>{project.freelancerName}</span>
                       </>
                     )}
                     <span className="dot">·</span>
@@ -149,11 +158,23 @@ export default function Deliverables() {
                 </div>
                 <div className="inbox-side">
                   <span className={`pill pill-${statusTone(project.status)}`}>{statusText(project.status)}</span>
-                  <span className="inbox-arrow">→</span>
+                  {href && <span className="inbox-arrow">→</span>}
                 </div>
-              </Link>
-            </li>
-          ))}
+              </>
+            );
+
+            return (
+              <li key={`${project.id}-${deliverable.id}`}>
+                {href ? (
+                  <Link to={href} className="inbox-item">
+                    {body}
+                  </Link>
+                ) : (
+                  <div className="inbox-item is-static">{body}</div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
 

@@ -60,3 +60,29 @@ func (s *UserStore) GetByID(ctx context.Context, id uint) (*models.User, error) 
 
 	return &out, nil
 }
+
+func (s *UserStore) GetByName(ctx context.Context, role, name string) ([]models.User, error) {
+	var out []models.User
+	err := s.db.WithContext(ctx).Where("role = ?", role).Where("LOWER(TRIM(name)) = LOWER(TRIM(?))", name).Find(&out).Error
+	if err != nil {
+		if errors.Is(err, pgorm.ErrRecordNotFound) {
+			return nil, httpx.ErrNotFound
+		}
+		return nil, err
+	}
+
+	return out, nil
+}
+
+func (s *UserStore) GetByIDRole(ctx context.Context, role string, id uint) (*models.User, error) {
+	var out models.User
+	err := s.db.WithContext(ctx).Where("role = ?", role).Where("id = ?", id).First(&out).Error
+	if err != nil {
+		if errors.Is(err, pgorm.ErrRecordNotFound) {
+			return nil, httpx.ErrNotFound
+		}
+		return nil, err
+	}
+
+	return &out, nil
+}

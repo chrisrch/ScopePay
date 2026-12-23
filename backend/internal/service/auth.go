@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"strings"
 
 	"github.com/gadzz/scopepay/internal/auth"
@@ -23,7 +24,7 @@ func NewAuthService(users store.UserStore, secret string) *AuthService {
 func (s *AuthService) Register(ctx context.Context, req dto.RegisterRequest) (*models.User, error) {
 
 	email := strings.ToLower(strings.TrimSpace(req.Email))
-
+	name := strings.TrimSpace(req.Name)
 	role := strings.ToLower(strings.TrimSpace(req.Role))
 	if !models.IsValidRole(role) {
 		return nil, httpx.NewValidationError(map[string]string{"role": "role must be client or freelancer"})
@@ -35,10 +36,13 @@ func (s *AuthService) Register(ctx context.Context, req dto.RegisterRequest) (*m
 		return nil, err
 	}
 
-	u := &models.User{Email: email, Name: req.Name, Role: role, PasswordHash: hash}
+	u := &models.User{Email: email, Name: name, Role: role, PasswordHash: hash}
 	err = s.users.Create(ctx, u)
 
 	if err != nil {
+		if errors.Is(err, httpx.ErrConflict) {
+			return nil, httpx.NewValidationError(map[string]string{"email": "email is already registered"})
+		}
 		return nil, err
 	}
 
@@ -52,11 +56,14 @@ func (s *AuthService) Login(ctx context.Context, req dto.LoginRequest) (string, 
 	u, err := s.users.GetByEmail(ctx, email)
 
 	if err != nil {
-		return "", nil, httpx.ErrUnauthorized
+		if errors.Is(err, httpx.ErrNotFound) {
+			return "", nil, httpx.NewUnauthorizedError("invalid email or password")
+		}
+		return "", nil, err
 	}
 
 	if !auth.CheckPassword(u.PasswordHash, req.Password) {
-		return "", nil, httpx.ErrUnauthorized
+		return "", nil, httpx.NewUnauthorizedError("invalid email or password")
 	}
 
 	tok, err := auth.IssueToken(s.secret, auth.Identity{UserID: u.ID, Role: u.Role})

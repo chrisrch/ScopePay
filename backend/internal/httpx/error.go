@@ -47,6 +47,8 @@ func WriteError(c *gin.Context, err error) {
 	var ve *ValidationError
 	var se *StateError
 	var fe *ForbiddenError
+	var ue *UnauthorizedError
+	var ce *ConflictError
 
 	switch {
 	case errors.As(err, &ve):
@@ -57,6 +59,10 @@ func WriteError(c *gin.Context, err error) {
 		})
 	case errors.As(err, &se):
 		Error(c, http.StatusConflict, ErrorBody{Code: CodeConflict, Message: se.Message})
+	case errors.As(err, &ue):
+		Error(c, http.StatusUnauthorized, ErrorBody{Code: CodeUnauthorized, Message: ue.Message})
+	case errors.As(err, &ce):
+		Error(c, http.StatusConflict, ErrorBody{Code: CodeConflict, Message: ce.Message})
 	case errors.Is(err, ErrUnauthorized):
 		Error(c, http.StatusUnauthorized, ErrorBody{
 			Code: CodeUnauthorized, Message: "authentication required",

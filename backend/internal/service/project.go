@@ -87,7 +87,7 @@ func (s *ProjectService) Get(ctx context.Context, userID uint, role string, id u
 			return nil, httpx.ErrForbidden
 		}
 	case models.RoleFreelancer:
-		return nil, httpx.ErrForbidden // TODO: Access via share link instead of getting the details for project
+		return nil, httpx.ErrForbidden
 	default:
 		return nil, httpx.ErrForbidden
 	}
