@@ -101,6 +101,10 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	users.GET("", searchHandler.SearchUser)
 	users.GET("/:id", userHandler.GetUser)
 
+	search := r.Group("/search", auth.RequireAuth(cfg.JWTSecret))
+	search.GET("/projects", searchHandler.SearchProject)
+	search.GET("/all", searchHandler.SearchAll)
+
 	// Share Token
 	share := r.Group("/share", auth.RequireAuth(cfg.JWTSecret))
 	share.GET("/:token", shareHandler.Get)

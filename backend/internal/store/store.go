@@ -14,6 +14,7 @@ type ProjectStore interface {
 	GetByID(ctx context.Context, id uint) (*models.Project, error)
 	Update(ctx context.Context, p *models.Project) error
 	GetByShareToken(ctx context.Context, token string) (*models.Project, error)
+	SearchProjects(ctx context.Context, query dto.ProjectSearchQuery) ([]models.Project, int64, error)
 }
 
 type UserStore interface {

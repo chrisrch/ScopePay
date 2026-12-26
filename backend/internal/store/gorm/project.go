@@ -3,7 +3,9 @@ package gorm
 import (
 	"context"
 	"errors"
+	"strings"
 
+	"github.com/gadzz/scopepay/internal/dto"
 	"github.com/gadzz/scopepay/internal/httpx"
 	"github.com/gadzz/scopepay/internal/models"
 	"github.com/gadzz/scopepay/internal/store"
@@ -18,14 +20,8 @@ func NewProjectStore(db *pgorm.DB) *ProjectStore {
 	return &ProjectStore{db: db}
 }
 
-// Compile-time interface check:
-// Ensures that *ProjectStore implements all methods required by store.ProjectStore.
-// The compiler reports an error if any required method is missing or has an incompatible signature.
 var _ store.ProjectStore = (*ProjectStore)(nil)
 
-// ctx carries request-scoped information, such as cancellation and deadlines.
-// Pass it through the application layers so database operations can respect
-// the lifetime of the original HTTP request.
 func (s *ProjectStore) Create(ctx context.Context, p *models.Project) error {
 	return s.db.WithContext(ctx).Create(p).Error
 }
@@ -45,7 +41,6 @@ func (s *ProjectStore) GetByID(ctx context.Context, id uint) (*models.Project, e
 	return &out, nil
 }
 
-// ListByClient returns the projects the user owns as a client.
 func (s *ProjectStore) ListByClient(ctx context.Context, clientID uint) ([]models.Project, error) {
 	var out []models.Project
 
@@ -58,9 +53,6 @@ func (s *ProjectStore) ListByClient(ctx context.Context, clientID uint) ([]model
 	return out, err
 }
 
-// ListByFreelancerEmail returns the projects where the user is the invited
-// freelancer. Projects reference the freelancer by email, so the match is
-// case-insensitive to tolerate mixed-case input.
 func (s *ProjectStore) ListByFreelancerID(ctx context.Context, freelancerID uint) ([]models.Project, error) {
 	var out []models.Project
 
@@ -88,4 +80,31 @@ func (s *ProjectStore) GetByShareToken(ctx context.Context, token string) (*mode
 
 func (s *ProjectStore) Update(ctx context.Context, p *models.Project) error {
 	return s.db.WithContext(ctx).Save(p).Error
+}
+
+func (s *ProjectStore) SearchProjects(ctx context.Context, query dto.ProjectSearchQuery) ([]models.Project, int64, error) {
+	var projects []models.Project
+	var total int64
+
+	db := s.db.WithContext(ctx).Model(&models.Project{})
+
+	if query.ID != "" {
+		db = db.Where("id = ?", query.ID)
+	}
+
+	if query.Name != "" {
+		like := "%" + strings.ToLower(strings.TrimSpace(query.Name)) + "%"
+		db = db.Where("LOWER(title) LIKE ? OR LOWER(raw_request) LIKE ?", like, like)
+	}
+
+	if err := db.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	offset := (query.Page - 1) * query.Limit
+
+	if err := db.Order("created_at DESC").Limit(query.Limit).Offset(offset).Find(&projects).Error; err != nil {
+		return nil, 0, err
+	}
+	return projects, total, nil
 }
