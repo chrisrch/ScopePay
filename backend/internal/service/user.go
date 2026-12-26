@@ -20,8 +20,10 @@ func NewUserService(users store.UserStore) *UserService {
 
 func giveUser(user *models.User) *dto.UserResponse {
 	return &dto.UserResponse{
-		Name: user.Name,
-		Role: user.Role,
+		ID:    user.ID,
+		Name:  user.Name,
+		Role:  user.Role,
+		Email: user.Email,
 	}
 }
 

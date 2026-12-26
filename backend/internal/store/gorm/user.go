@@ -3,7 +3,9 @@ package gorm
 import (
 	"context"
 	"errors"
+	"strings"
 
+	"github.com/gadzz/scopepay/internal/dto"
 	"github.com/gadzz/scopepay/internal/httpx"
 	"github.com/gadzz/scopepay/internal/models"
 	"github.com/gadzz/scopepay/internal/store"
@@ -85,4 +87,31 @@ func (s *UserStore) GetByIDRole(ctx context.Context, role string, id uint) (*mod
 	}
 
 	return &out, nil
+}
+
+func (r *UserStore) SearchUsers(ctx context.Context, query dto.UserSearchQuery) ([]models.User, int64, error) {
+
+	var users []models.User
+	var total int64
+
+	db := r.db.WithContext(ctx).Model(&models.User{})
+
+	if query.ID != "" {
+		db = db.Where("id = ?", query.ID)
+	}
+
+	if query.Name != "" {
+		db = db.Where("LOWER(name) LIKE ?", "%"+strings.ToLower(strings.TrimSpace(query.Name))+"%")
+	}
+
+	if err := db.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	offset := (query.Page - 1) * query.Limit
+
+	if err := db.Order("name ASC").Limit(query.Limit).Offset(offset).Find(&users).Error; err != nil {
+		return nil, 0, err
+	}
+	return users, total, nil
 }

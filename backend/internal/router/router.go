@@ -28,6 +28,7 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	userStore := gormstore.NewUserStore(database)
 	authSvc := service.NewAuthService(userStore, cfg.JWTSecret)
 	authHandler := handlers.NewAuthHandler(authSvc)
+
 	userSvc := service.NewUserService(userStore)
 	userHandler := handlers.NewUserHandler(userSvc)
 
@@ -46,6 +47,9 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	deliverableHandler := handlers.NewDeliverableHandler(deliverableSvc, cfg.UploadDir, cfg.MaxUploadMB)
 
 	shareHandler := handlers.NewShareHandler(shareSvc, deliverableSvc)
+
+	searchSvc := service.NewSearchService(userStore, projectStore)
+	searchHandler := handlers.NewSearchHandler(searchSvc)
 
 	origins := []string{"http://localhost:5173"}
 	if v := os.Getenv("CORS_ORIGINS"); v != "" {
@@ -94,8 +98,12 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	r.GET("/auth/me", auth.RequireAuth(cfg.JWTSecret), authHandler.Me)
 
 	users := r.Group("/users", auth.RequireAuth(cfg.JWTSecret))
-	users.POST("", userHandler.ListByName) // BindJSON → POST; or switch to GET ?name=
+	users.GET("", searchHandler.SearchUser)
 	users.GET("/:id", userHandler.GetUser)
+
+	search := r.Group("/search", auth.RequireAuth(cfg.JWTSecret))
+	search.GET("/projects", searchHandler.SearchProject)
+	search.GET("/all", searchHandler.SearchAll)
 
 	// Share Token
 	share := r.Group("/share", auth.RequireAuth(cfg.JWTSecret))

@@ -5,6 +5,8 @@ type UserRequest struct {
 }
 
 type UserResponse struct {
-	Name string `json:"freelancerName"  binding:"required,max=120"`
-	Role string `json:"role" binding:"required"`
+	ID    uint   `gorm:"primaryKey" json:"id"`
+	Email string `gorm:"uniqueIndex;not null" json:"email"`
+	Name  string `json:"name"`
+	Role  string `json:"role"`
 }
