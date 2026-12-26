@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 
+	"github.com/gadzz/scopepay/internal/dto"
 	"github.com/gadzz/scopepay/internal/models"
 )
 
@@ -21,6 +22,7 @@ type UserStore interface {
 	GetByID(ctx context.Context, id uint) (*models.User, error)
 	GetByName(ctx context.Context, role, name string) ([]models.User, error)
 	GetByIDRole(ctx context.Context, role string, id uint) (*models.User, error)
+	SearchUsers(ctx context.Context, query dto.UserSearchQuery) ([]models.User, int64, error)
 }
 
 type MilestoneStore interface {
