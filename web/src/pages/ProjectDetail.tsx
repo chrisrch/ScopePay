@@ -1,10 +1,27 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { ApiError } from "../api/client";
-import { getProject, sendProject, updateProject, createMilestone, deleteMilestone, type Project, unlockProject } from "../api/projects";
+import {
+  getProject,
+  sendProject,
+  updateProject,
+  createMilestone,
+  deleteMilestone,
+  type Project,
+  unlockProject,
+} from "../api/projects";
 import { listDeliverables, type Deliverable } from "../api/deliverables";
 import DeliverablesPanel from "../components/DeliverablesPanel";
-import AppNav from "../components/AppNav";
+import AppShell from "../components/AppShell";
+import {
+  ArrowLeftIcon,
+  CheckIcon,
+  CopyIcon,
+  ExternalLinkIcon,
+  LinkIcon,
+  PlusIcon,
+  SendIcon,
+} from "../components/Icons";
 import { formatMoney } from "../lib/money";
 import { milestoneText, milestoneTone, statusText, statusTone } from "../lib/status";
 
@@ -101,7 +118,7 @@ export default function ProjectDetail() {
         title: msForm.title,
         deliverables: msForm.deliverables,
         acceptanceCriteria: msForm.acceptanceCriteria,
-        amountCents: Math.round(parseFloat(msForm.amount) * 100),   // dollars -> cents
+        amountCents: Math.round(parseFloat(msForm.amount) * 100), // dollars -> cents
       });
       setMsForm({ title: "", amount: "", deliverables: "", acceptanceCriteria: "" });
       setProject(await getProject(projectId));
@@ -132,32 +149,32 @@ export default function ProjectDetail() {
 
   if (error && !project) {
     return (
-      <main className="ui-shell">
-        <div className="ui-topbar">
-          <Link to="/projects" className="ui-brand"><span className="ui-mark">S</span>ScopePay</Link>
-        </div>
+      <AppShell>
         <header className="page-hero">
           <div>
+            <Link to="/projects" className="back-link">
+              <ArrowLeftIcon size={14} />
+              All projects
+            </Link>
             <p className="eyebrow">Project</p>
             <h1 className="page-title">Project unavailable</h1>
             <p className="page-sub">{error}</p>
           </div>
         </header>
         <Link to="/projects" className="btn">Back to projects</Link>
-      </main>
+      </AppShell>
     );
   }
 
   if (!project) {
     return (
-      <main className="ui-shell">
-        <div className="ui-topbar">
-          <Link to="/projects" className="ui-brand"><span className="ui-mark">S</span>ScopePay</Link>
-        </div>
+      <AppShell>
         <header className="page-hero">
-          <div className="skeleton" style={{ height: 88, width: "100%" }} />
+          <div style={{ width: "100%" }}>
+            <div className="skeleton" style={{ height: 88, width: "100%" }} />
+          </div>
         </header>
-      </main>
+      </AppShell>
     );
   }
 
@@ -178,12 +195,13 @@ export default function ProjectDetail() {
   }
 
   return (
-    <main className="ui-shell">
-      <AppNav />
-
+    <AppShell>
       <header className="page-hero">
         <div>
-          <Link to="/projects" className="back-link">← All projects</Link>
+          <Link to="/projects" className="back-link">
+            <ArrowLeftIcon size={14} />
+            All projects
+          </Link>
           <p className="eyebrow">{project.freelancerName}</p>
           <div className="title-row">
             <h1 className="page-title">{project.title || "Untitled project"}</h1>
@@ -201,6 +219,7 @@ export default function ProjectDetail() {
                 disabled={!canSend}
                 title={canSend ? undefined : "Add at least one milestone first"}
               >
+                <SendIcon size={15} />
                 Send to client
               </button>
             </>
@@ -208,14 +227,23 @@ export default function ProjectDetail() {
         </div>
       </header>
 
-      {error && <p className="alert">{error}</p>}
+      {error && <p className="alert" role="alert">{error}</p>}
 
       {shareLink && project.status !== "draft" && (
         <div className="share-link">
-          <span className="share-link-label">✓ Share link</span>
+          <span className="share-link-label">
+            <LinkIcon size={15} />
+            Share link
+          </span>
           <code>{shareLink}</code>
-          <button className="btn btn-sm" onClick={handleCopy}>{copied ? "Copied" : "Copy"}</button>
-          <a className="btn btn-sm" href={shareLink} target="_blank" rel="noreferrer">Open</a>
+          <button className="btn btn-sm" onClick={handleCopy} type="button">
+            {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+            {copied ? "Copied" : "Copy"}
+          </button>
+          <a className="btn btn-sm" href={shareLink} target="_blank" rel="noreferrer">
+            <ExternalLinkIcon size={14} />
+            Open
+          </a>
         </div>
       )}
 
@@ -232,7 +260,12 @@ export default function ProjectDetail() {
       <div className="detail-grid">
         <div className="detail-stack">
           <section className="block">
-            <div className="block-head"><h2>Details</h2></div>
+            <div className="block-head">
+              <div>
+                <h2>Details</h2>
+                <p className="block-sub">What the client sees on the share link.</p>
+              </div>
+            </div>
             <div className="form-stack">
               <label className="field">
                 Title
@@ -275,11 +308,19 @@ export default function ProjectDetail() {
                   placeholder="One paragraph the client sees as the scope of work."
                 />
               </label>
-              {formError && <p className="alert">{formError}</p>}
+              {formError && <p className="alert" role="alert">{formError}</p>}
               <div className="form-actions">
                 {editable ? (
                   <>
-                    <span className="save-note" role="status" aria-live="polite">{saved ? "✓ Saved" : ""}</span>
+                    <span className="save-note" role="status" aria-live="polite">
+                      {saved ? (
+                        <>
+                          <CheckIcon size={14} /> Saved
+                        </>
+                      ) : (
+                        ""
+                      )}
+                    </span>
                     <button className="btn btn-primary" onClick={handleSave} disabled={saving}>
                       {saving ? "Saving…" : "Save changes"}
                     </button>
@@ -287,7 +328,6 @@ export default function ProjectDetail() {
                 ) : (
                   <span className="block-meta">Locked after client approval</span>
                 )}
-
               </div>
             </div>
           </section>
@@ -300,7 +340,10 @@ export default function ProjectDetail() {
 
         <section className="block">
           <div className="block-head">
-            <h2>Milestones</h2>
+            <div>
+              <h2>Milestones</h2>
+              <p className="block-sub">Payment steps the client approves up front.</p>
+            </div>
             <span className="block-meta">
               {milestones.length} {milestones.length === 1 ? "payment" : "payments"}
             </span>
@@ -340,55 +383,65 @@ export default function ProjectDetail() {
             </>
           )}
 
-          {editable ? <details className="ms-add">
-            <summary>+ Add milestone</summary>
-            <div className="form-stack">
-              <label className="field">
-                Title
-                <input
-                  value={msForm.title}
-                  onChange={(e) => setMsForm((f) => ({ ...f, title: e.target.value }))}
-                  placeholder="Design handoff"
-                  required
-                />
-              </label>
-              <label className="field">
-                Amount ({currency})
-                <input
-                  value={msForm.amount}
-                  onChange={(e) => setMsForm((f) => ({ ...f, amount: e.target.value }))}
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  placeholder="500.00"
-                  required
-                />
-              </label>
-              <label className="field">
-                Deliverables
-                <textarea
-                  rows={3}
-                  value={msForm.deliverables}
-                  onChange={(e) => setMsForm((f) => ({ ...f, deliverables: e.target.value }))}
-                />
-              </label>
-              <label className="field">
-                Acceptance criteria
-                <textarea
-                  rows={3}
-                  value={msForm.acceptanceCriteria}
-                  onChange={(e) => setMsForm((f) => ({ ...f, acceptanceCriteria: e.target.value }))}
-                />
-              </label>
-              {msError && <p className="alert">{msError}</p>}
-              <div className="form-actions">
-                <button className="btn btn-primary" onClick={handleAddMilestone} disabled={msSaving}>
-                  {msSaving ? "Adding…" : "Add milestone"}
-                </button>
+          {editable ? (
+            <details className="ms-add">
+              <summary>
+                <PlusIcon size={15} />
+                Add milestone
+              </summary>
+              <div className="form-stack">
+                <div className="field-grid">
+                  <label className="field">
+                    Title
+                    <input
+                      value={msForm.title}
+                      onChange={(e) => setMsForm((f) => ({ ...f, title: e.target.value }))}
+                      placeholder="Design handoff"
+                      required
+                    />
+                  </label>
+                  <label className="field">
+                    Amount ({currency})
+                    <input
+                      value={msForm.amount}
+                      onChange={(e) => setMsForm((f) => ({ ...f, amount: e.target.value }))}
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      placeholder="500.00"
+                      required
+                    />
+                  </label>
+                </div>
+                <label className="field">
+                  Deliverables
+                  <textarea
+                    rows={3}
+                    value={msForm.deliverables}
+                    onChange={(e) => setMsForm((f) => ({ ...f, deliverables: e.target.value }))}
+                    placeholder="What the client receives for this payment."
+                  />
+                </label>
+                <label className="field">
+                  Acceptance criteria
+                  <textarea
+                    rows={3}
+                    value={msForm.acceptanceCriteria}
+                    onChange={(e) => setMsForm((f) => ({ ...f, acceptanceCriteria: e.target.value }))}
+                    placeholder="How the client knows it's done."
+                  />
+                </label>
+                {msError && <p className="alert" role="alert">{msError}</p>}
+                <div className="form-actions">
+                  <button className="btn btn-primary" onClick={handleAddMilestone} disabled={msSaving}>
+                    {msSaving ? "Adding…" : "Add milestone"}
+                  </button>
+                </div>
               </div>
-            </div>
-          </details>
-            : <p className="block-meta">Milestones are locked once the client approves.</p>}
+            </details>
+          ) : (
+            <p className="block-meta">Milestones are locked once the client approves.</p>
+          )}
         </section>
       </div>
 
@@ -402,6 +455,6 @@ export default function ProjectDetail() {
           allowSubmit={project.status === "approved" || project.status === "in_progress"}
         />
       )}
-    </main >
+    </AppShell>
   );
 }

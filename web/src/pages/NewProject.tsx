@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createProject } from "../api/projects";
-import AppNav from "../components/AppNav";
+import AppShell from "../components/AppShell";
+import { ArrowLeftIcon } from "../components/Icons";
 import type { ApiError } from "../api/client";
 
 export default function NewProject() {
@@ -28,12 +29,14 @@ export default function NewProject() {
   }
 
   return (
-    <main className="ui-shell">
-      <AppNav />
-
+    <AppShell>
       <div className="form-shell">
         <header className="page-hero">
           <div>
+            <Link to="/projects" className="back-link">
+              <ArrowLeftIcon size={14} />
+              All projects
+            </Link>
             <p className="eyebrow">New proposal</p>
             <h1 className="page-title">New project</h1>
             <p className="page-sub">
@@ -43,6 +46,13 @@ export default function NewProject() {
         </header>
 
         <form onSubmit={submit} className="block">
+          <div className="block-head">
+            <div>
+              <h2>Project details</h2>
+              <p className="block-sub">The client is the person who will review and approve this proposal.</p>
+            </div>
+          </div>
+
           <div className="form-stack">
             <div className="field-grid">
               <label className="field">
@@ -83,7 +93,7 @@ export default function NewProject() {
               </span>
             </label>
 
-            {error && <p className="alert">{error}</p>}
+            {error && <p className="alert" role="alert">{error}</p>}
 
             <div className="form-actions">
               <Link to="/projects" className="btn btn-ghost">Cancel</Link>
@@ -123,6 +133,6 @@ export default function NewProject() {
           </ol>
         </section>
       </div>
-    </main>
+    </AppShell>
   );
 }

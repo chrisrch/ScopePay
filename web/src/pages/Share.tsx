@@ -3,9 +3,9 @@ import { useParams } from "react-router-dom";
 import type { ApiError } from "../api/client";
 import { approveShare, getShare, requestChanges, type ShareProject } from "../api/share";
 import DeliverablesPanel from "../components/DeliverablesPanel";
+import { CheckIcon } from "../components/Icons";
 import { formatMoney } from "../lib/money";
 import { milestoneText, milestoneTone, statusText, statusTone } from "../lib/status";
-import "../styles/share.css";
 
 export default function Share() {
   const { token } = useParams();
@@ -59,7 +59,7 @@ export default function Share() {
     return (
       <main className="ui-shell share-page">
         <div className="ui-topbar">
-          <span className="ui-brand"><span className="ui-mark">S</span>ScopePay</span>
+          <span className="ui-brand"><span className="ui-mark" aria-hidden="true">S</span>ScopePay</span>
         </div>
         <div className="empty-state">
           <h2>Proposal unavailable</h2>
@@ -73,7 +73,7 @@ export default function Share() {
     return (
       <main className="ui-shell share-page">
         <div className="ui-topbar">
-          <span className="ui-brand"><span className="ui-mark">S</span>ScopePay</span>
+          <span className="ui-brand"><span className="ui-mark" aria-hidden="true">S</span>ScopePay</span>
         </div>
         <div className="share-hero"><div className="skeleton share-loading" /></div>
       </main>
@@ -86,9 +86,11 @@ export default function Share() {
   return (
     <main className="ui-shell share-page">
       <div className="ui-topbar">
-        <span className="ui-brand"><span className="ui-mark">S</span>ScopePay</span>
+        <span className="ui-brand"><span className="ui-mark" aria-hidden="true">S</span>ScopePay</span>
         <div className="ui-nav">
-          <span className="pill">{data.viewerRole === "client" ? "Client view" : "Freelancer view"}</span>
+          <span className="pill pill-role">
+            {data.viewerRole === "client" ? "Client view" : "Freelancer view"}
+          </span>
           <span className={`pill pill-${statusTone(data.status)}`}>{statusText(data.status)}</span>
         </div>
       </div>
@@ -99,7 +101,7 @@ export default function Share() {
         <p className="share-sub">Prepared for {data.freelancerName}</p>
       </header>
 
-      {error && <p className="alert">{error}</p>}
+      {error && <p className="alert" role="alert">{error}</p>}
 
       {data.scopeSummary && (
         <section className="block">
@@ -210,7 +212,7 @@ export default function Share() {
         {data.status === "approved" && (
           <>
             <div className="share-approved">
-              <span className="share-check">✓</span>
+              <span className="share-check"><CheckIcon size={14} /></span>
               Proposal approved — milestones can now be invoiced.
             </div>
 
@@ -244,15 +246,15 @@ export default function Share() {
 
         {data.status === "complete" && (
           <div className="share-approved">
-            <span className="share-check">✓</span>
+            <span className="share-check"><CheckIcon size={14} /></span>
             Project complete.
           </div>
         )}
       </div>
 
       <p className="share-footnote">
-        Payments are made directly to the freelancer's PayPal account.
-        ScopePay does not hold or escrow funds.
+        Payments are made directly to the freelancer's PayPal account. ScopePay does not hold or
+        escrow funds.
       </p>
     </main>
   );

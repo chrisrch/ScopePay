@@ -1,54 +1,71 @@
-import type { ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
-
-type AppNavProps = {
-  /** Extra controls rendered between the nav links and the account menu. */
-  children?: ReactNode;
-};
+import { FolderIcon, InboxIcon, LogOutIcon, UsersIcon } from "./Icons";
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return isActive ? "ui-nav-link is-active" : "ui-nav-link";
 }
 
-/** Shared top bar for the signed-in app pages. */
-export default function AppNav({ children }: AppNavProps) {
+/** Sidebar navigation for the signed-in workspace. */
+export default function AppNav() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  const roleLabel =
+    user?.role === "client" ? "Client" : user?.role === "freelancer" ? "Freelancer" : user?.role ?? "";
+
   return (
-    <div className="ui-topbar">
-      <Link to="/projects" className="ui-brand">
+    <aside className="app-sidebar">
+      <Link to="/projects" className="ui-brand app-brand">
         <span className="ui-mark" aria-hidden="true">S</span>
         <span className="ui-brand-text">ScopePay</span>
       </Link>
 
-      <nav className="ui-nav" aria-label="Main">
-        <NavLink to="/projects" className={navLinkClass}>Projects</NavLink>
-        <NavLink to="/deliverables" className={navLinkClass}>Deliverables</NavLink>
-        {children}
+      <nav className="app-nav" aria-label="Main">
+        <span className="app-nav-label">Workspace</span>
+        <NavLink to="/projects" className={navLinkClass}>
+          <FolderIcon size={17} />
+          Projects
+        </NavLink>
+        <NavLink to="/deliverables" className={navLinkClass}>
+          <InboxIcon size={17} />
+          Deliverables
+        </NavLink>
+        <NavLink to="/users" className={navLinkClass}>
+          <UsersIcon size={17} />
+          Users
+        </NavLink>
       </nav>
 
-      <div className="ui-user">
+      <div className="app-sidebar-foot">
         {user && (
-          <>
+          <div className="app-user">
             <span className="ui-avatar" aria-hidden="true">
               {(user.name || user.email).charAt(0).toUpperCase()}
             </span>
-            <span className="ui-user-email" title={user.email}>{user.email}</span>
-          </>
+            <div className="app-user-info">
+              <span className="app-user-name" title={user.name || user.email}>
+                {user.name || user.email}
+              </span>
+              <span className="app-user-email" title={user.email}>{user.email}</span>
+            </div>
+            {roleLabel && <span className="app-user-role">{roleLabel}</span>}
+          </div>
         )}
         <button
-          className="btn btn-ghost btn-sm"
+          className="btn btn-ghost btn-sm app-logout"
           type="button"
+          aria-label="Log out"
+          title="Log out"
           onClick={() => {
             logout();
             navigate("/login");
           }}
         >
-          Log out
+          <LogOutIcon size={16} />
+          <span>Log out</span>
         </button>
       </div>
-    </div>
+    </aside>
   );
 }

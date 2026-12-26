@@ -2,11 +2,14 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import type { ApiError } from "../api/client";
+import AuthLayout from "../components/AuthLayout";
+import { EyeIcon, EyeOffIcon } from "../components/Icons";
 
 export default function Login() {
   const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
@@ -26,52 +29,53 @@ export default function Login() {
   }
 
   return (
-    <main className="auth-page">
-      <div className="auth-card">
-        <Link to="/" className="auth-brand">
-          <span className="ui-mark">S</span>
-          ScopePay
-        </Link>
+    <AuthLayout
+      title="Sign in"
+      subtitle="Welcome back. Pick up where your projects left off."
+      footer={<>No account? <Link to="/register">Create one</Link></>}
+    >
+      <form onSubmit={submit} className="auth-form">
+        <label className="field">
+          Email
+          <input
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="you@studio.com"
+          />
+        </label>
 
-        <h1 className="auth-title">Sign in</h1>
-        <p className="auth-sub">Welcome back. Pick up where your projects left off.</p>
-
-        <form onSubmit={submit} className="auth-form">
-          <label className="field">
-            Email
-            <input
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              type="email"
-              required
-              autoComplete="email"
-              placeholder="you@studio.com"
-            />
-          </label>
-
-          <label className="field">
-            Password
+        <label className="field">
+          Password
+          <span className="password-field">
             <input
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              type="password"
+              type={showPassword ? "text" : "password"}
               required
               autoComplete="current-password"
               placeholder="••••••••"
             />
-          </label>
+            <button
+              type="button"
+              className="password-toggle"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              title={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOffIcon size={17} /> : <EyeIcon size={17} />}
+            </button>
+          </span>
+        </label>
 
-          {error && <p className="form-error">{error}</p>}
+        {error && <p className="form-error" role="alert">{error}</p>}
 
-          <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
-            {submitting ? "Signing in…" : "Sign in"}
-          </button>
-        </form>
-
-        <p className="auth-foot">
-          No account? <Link to="/register">Create one</Link>
-        </p>
-      </div>
-    </main>
+        <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+          {submitting ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
+    </AuthLayout>
   );
 }
