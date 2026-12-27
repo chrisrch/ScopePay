@@ -15,10 +15,22 @@ export type Milestone = {
   status: string;
 }
 
+export type ProjectReview = {
+  id: number;
+  projectId: number;
+  clientId: number;
+  freelancerId: number;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type Project = {
   id: number;
   freelancerName: string;
   freelancerEmail: string;
+  freelancerId?: number;
   rawRequest: string;
   title: string;
   scopeSummary: string;
@@ -26,6 +38,7 @@ export type Project = {
   status: ProjectStatus;
   shareToken?: string;
   milestones?: Milestone[];
+  review?: ProjectReview;
   createdAt: string;
   updatedAt: string;
 }
@@ -92,4 +105,15 @@ export function deleteMilestone(projectId: number, mid: number): Promise<void> {
 
 export function unlockProject(id: number): Promise<Project> {
   return request<Project>(`/projects/${id}/unlock`, { method: "POST", headers: authHeaders() });
+}
+
+export function reviewProject(
+  id: number,
+  body: { rating: number; comment: string },
+): Promise<{ id: number; projectId: number; projectTitle: string; clientName: string; rating: number; comment: string; createdAt: string }> {
+  return request(`/projects/${id}/review`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify(body),
+  });
 }

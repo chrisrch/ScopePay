@@ -350,7 +350,6 @@
   transform: translateY(1px);
 }
 
-/* No navigation target (e.g. freelancer row without a share token). */
 .inbox-item.is-static {
   cursor: default;
 }
@@ -358,10 +357,6 @@
 .inbox-item.is-static:hover {
   border-color: var(--line);
   box-shadow: var(--shadow-xs);
-}
-
-.inbox-item.is-static:active {
-  transform: none;
 }
 
 .inbox-rail {
@@ -434,6 +429,7 @@
 }
 
 .inbox-arrow {
+  display: inline-flex;
   color: var(--ink-ghost);
   transition: color 0.18s var(--ease), transform 0.18s var(--ease);
 }

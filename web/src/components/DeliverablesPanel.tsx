@@ -11,6 +11,7 @@ import {
 import type { Milestone } from "../api/projects";
 import { formatMoney } from "../lib/money";
 import { deliverableText, deliverableTone } from "../lib/status";
+import { DownloadIcon, ExternalLinkIcon } from "./Icons";
 
 export type DeliverablesPanelProps = {
   projectId: number;
@@ -195,14 +196,14 @@ export default function DeliverablesPanel({
                       <div className="deliverable-assets">
                         {d.fileName && (
                           <button className="asset-chip" onClick={() => handleDownload(d)} type="button">
-                            <span className="asset-icon" aria-hidden="true">↓</span>
+                            <span className="asset-icon" aria-hidden="true"><DownloadIcon size={13} /></span>
                             <span className="asset-name">{d.fileName}</span>
                             <span className="asset-meta">{formatBytes(d.fileSize)}</span>
                           </button>
                         )}
                         {d.linkUrl && (
                           <a className="asset-chip" href={d.linkUrl} target="_blank" rel="noreferrer">
-                            <span className="asset-icon" aria-hidden="true">↗</span>
+                            <span className="asset-icon" aria-hidden="true"><ExternalLinkIcon size={13} /></span>
                             <span className="asset-name">{shortLink(d.linkUrl)}</span>
                             <span className="asset-meta">Demo link</span>
                           </a>
@@ -270,7 +271,7 @@ export default function DeliverablesPanel({
 
           {canSubmit && !showForm && (
             <button className="btn btn-primary btn-sm" onClick={() => setShowForm(true)} type="button">
-              + Submit deliverable
+              Submit deliverable
             </button>
           )}
 
