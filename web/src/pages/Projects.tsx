@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { type ApiError } from "../api/client";
-import AppNav from "../components/AppNav";
+import AppShell from "../components/AppShell";
+import { ArrowRightIcon, FolderIcon, PlusIcon } from "../components/Icons";
 import { listProjects, type Project } from "../api/projects";
 import { useAuth } from "../auth/AuthContext";
 import { formatMoney } from "../lib/money";
@@ -49,9 +50,7 @@ export default function Projects() {
   const currency = items?.[0]?.milestones?.[0]?.currency ?? "USD";
 
   return (
-    <main className="ui-shell">
-      <AppNav />
-
+    <AppShell>
       <header className="page-hero">
         <div>
           <p className="eyebrow">Workspace</p>
@@ -67,11 +66,14 @@ export default function Projects() {
           </p>
         </div>
         {!isFreelancer && (
-          <Link to="/projects/new" className="btn btn-primary">New project</Link>
+          <Link to="/projects/new" className="btn btn-primary">
+            <PlusIcon size={16} />
+            New project
+          </Link>
         )}
       </header>
 
-      {error && <p className="alert">{error}</p>}
+      {error && <p className="alert" role="alert">{error}</p>}
 
       {items && items.length > 0 && (
         <div className="stats-row">
@@ -95,58 +97,70 @@ export default function Projects() {
       )}
 
       {!items && !error && (
-        <div className="project-grid">
+        <div className="project-grid" aria-busy="true">
           {[0, 1, 2, 3].map((i) => <div className="skeleton skeleton-card" key={i} />)}
         </div>
       )}
 
       {items && items.length > 0 && (
-        <div className="project-grid">
-          {items.map((p) => {
-            const milestones = p.milestones ?? [];
-            const href = projectHref(p);
+        <>
+          <div className="project-toolbar">
+            <span className="project-toolbar-label">
+              {isFreelancer ? "Invitations to review" : "All proposals"}
+            </span>
+          </div>
+          <div className="project-grid">
+            {items.map((p) => {
+              const milestones = p.milestones ?? [];
+              const href = projectHref(p);
 
-            const body = (
-              <>
-                <div className="project-card-top">
-                  <h2>{p.title || p.freelancerName}</h2>
-                  <span className={`pill pill-${statusTone(p.status)}`}>{statusText(p.status)}</span>
-                </div>
-                {p.title ? (
-                  p.freelancerName && p.title !== p.freelancerName ? (
-                    <p className="project-card-client">{p.freelancerName}</p>
-                  ) : null
-                ) : (
-                  <p className="project-card-client project-card-snippet">{p.rawRequest}</p>
-                )}
-                <div className="project-card-meta">
-                  <span>
-                    {milestones.length} {milestones.length === 1 ? "milestone" : "milestones"}
-                    {" · "}
-                    {formatMoney(totalCents(p), milestones[0]?.currency ?? "USD")}
-                  </span>
-                  {href && <span className="project-card-arrow">→</span>}
-                </div>
-              </>
-            );
+              const body = (
+                <>
+                  <div className="project-card-top">
+                    <h2>{p.title || p.freelancerName}</h2>
+                    <span className={`pill pill-${statusTone(p.status)}`}>{statusText(p.status)}</span>
+                  </div>
+                  {p.title ? (
+                    p.freelancerName && p.title !== p.freelancerName ? (
+                      <p className="project-card-client">{p.freelancerName}</p>
+                    ) : null
+                  ) : (
+                    <p className="project-card-client project-card-snippet">{p.rawRequest}</p>
+                  )}
+                  <div className="project-card-meta">
+                    <span>
+                      {milestones.length} {milestones.length === 1 ? "milestone" : "milestones"}
+                      {" · "}
+                      {formatMoney(totalCents(p), milestones[0]?.currency ?? "USD")}
+                    </span>
+                    {href && (
+                      <span className="project-card-arrow">
+                        <ArrowRightIcon size={16} />
+                      </span>
+                    )}
+                  </div>
+                </>
+              );
 
-            // A malformed row (freelancer invited to a project with no share
-            // token) has nowhere to go, so it renders as a plain card.
-            if (!href) {
-              return <div className="project-card is-static" key={p.id}>{body}</div>;
-            }
+              // A malformed row (freelancer invited to a project with no share
+              // token) has nowhere to go, so it renders as a plain card.
+              if (!href) {
+                return <div className="project-card is-static" key={p.id}>{body}</div>;
+              }
 
-            return (
-              <Link to={href} className="project-card" key={p.id}>
-                {body}
-              </Link>
-            );
-          })}
-        </div>
+              return (
+                <Link to={href} className="project-card" key={p.id}>
+                  {body}
+                </Link>
+              );
+            })}
+          </div>
+        </>
       )}
 
       {roleKnown && isFreelancer && items?.length === 0 && (
         <div className="empty-state">
+          <span className="empty-state-icon" aria-hidden="true"><FolderIcon size={20} /></span>
           <h2>No projects yet</h2>
           <p>When a client shares a proposal with you, it will appear here.</p>
           <p>Nothing is waiting on you right now.</p>
@@ -155,11 +169,15 @@ export default function Projects() {
 
       {roleKnown && !isFreelancer && items?.length === 0 && (
         <div className="empty-state">
+          <span className="empty-state-icon" aria-hidden="true"><FolderIcon size={20} /></span>
           <h2>No projects yet</h2>
           <p>Start with the client's request — you can turn it into scoped milestones next.</p>
-          <Link to="/projects/new" className="btn btn-primary">Create your first project</Link>
+          <Link to="/projects/new" className="btn btn-primary">
+            <PlusIcon size={16} />
+            Create your first project
+          </Link>
         </div>
       )}
-    </main>
+    </AppShell>
   );
 }

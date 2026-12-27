@@ -65,4 +65,4 @@ Backend allows browser origin `http://localhost:5173` by default; override with 
 
 ## Not built yet
 
-Intentionally out of scope for this base setup: auth, AI intake, PayPal integration, proposal/milestone UI, tests.
+Intentionally out of scope for this base setup: auth, AI intake, payment API integration, proposal/milestone UI, tests.

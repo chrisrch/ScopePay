@@ -1,0 +1,142 @@
+/* ==========================================================================
+   User profile page: header, portfolio, reviews.
+   ========================================================================== */
+
+.profile-hero {
+  align-items: center;
+}
+
+.profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-soft-ink);
+  font-size: 1.5rem;
+  font-weight: 700;
+  flex: none;
+}
+
+.profile-hero-skeleton {
+  margin-top: 0.25rem;
+}
+
+.profile-empty {
+  margin-top: 0;
+}
+
+.profile-client {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+}
+
+.profile-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.83rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- stars ---------- */
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  color: var(--line-strong);
+}
+
+.stars .star {
+  display: inline-flex;
+  color: var(--line-strong);
+}
+
+.stars .star.is-filled {
+  color: #f59e0b;
+}
+
+.stars-input .star {
+  padding: 0.1rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: transform 0.1s var(--ease);
+}
+
+.stars-input .star:hover {
+  transform: scale(1.12);
+}
+
+/* ---------- reviews ---------- */
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-card {
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.review-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
+}
+
+.review-date {
+  font-size: 0.76rem;
+  color: var(--ink-ghost);
+  font-variant-numeric: tabular-nums;
+}
+
+.review-comment {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.review-meta {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+}
+
+/* ---------- review form on project detail ---------- */
+
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.review-form .field textarea {
+  min-height: 88px;
+}

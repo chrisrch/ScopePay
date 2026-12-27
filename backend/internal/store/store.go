@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 
+	"github.com/gadzz/scopepay/internal/dto"
 	"github.com/gadzz/scopepay/internal/models"
 )
 
@@ -13,6 +14,8 @@ type ProjectStore interface {
 	GetByID(ctx context.Context, id uint) (*models.Project, error)
 	Update(ctx context.Context, p *models.Project) error
 	GetByShareToken(ctx context.Context, token string) (*models.Project, error)
+	SearchProjects(ctx context.Context, query dto.ProjectSearchQuery) ([]models.Project, int64, error)
+	ListCompletedByFreelancer(ctx context.Context, freelancerID uint) ([]models.Project, error)
 }
 
 type UserStore interface {
@@ -21,6 +24,14 @@ type UserStore interface {
 	GetByID(ctx context.Context, id uint) (*models.User, error)
 	GetByName(ctx context.Context, role, name string) ([]models.User, error)
 	GetByIDRole(ctx context.Context, role string, id uint) (*models.User, error)
+	SearchUsers(ctx context.Context, query dto.UserSearchQuery) ([]models.User, int64, error)
+}
+
+type ReviewStore interface {
+	Create(ctx context.Context, r *models.Review) error
+	GetByProjectID(ctx context.Context, projectID uint) (*models.Review, error)
+	ListByFreelancerID(ctx context.Context, freelancerID uint) ([]models.Review, error)
+	StatsByFreelancerID(ctx context.Context, freelancerID uint) (int64, float64, error)
 }
 
 type MilestoneStore interface {

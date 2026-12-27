@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { type ApiError } from "../api/client";
-import AppNav from "../components/AppNav";
+import AppShell from "../components/AppShell";
+import FilterChip from "../components/FilterChip";
+import { ArrowRightIcon, InboxIcon, PlusIcon } from "../components/Icons";
 import { useAuth } from "../auth/AuthContext";
 import { listProjects, type Project } from "../api/projects";
 import { listDeliverables, type Deliverable } from "../api/deliverables";
@@ -64,9 +66,7 @@ export default function Deliverables() {
   const visible = filter === "all" ? flat : flat.filter((item) => item.deliverable.status === filter);
 
   return (
-    <main className="ui-shell">
-      <AppNav />
-
+    <AppShell>
       <header className="page-hero">
         <div>
           <p className="eyebrow">Workspace</p>
@@ -76,10 +76,15 @@ export default function Deliverables() {
             {counts.in_review > 0 && ` ${counts.in_review} awaiting client review.`}
           </p>
         </div>
-        {!isFreelancer && <Link to="/projects/new" className="btn btn-primary">New project</Link>}
+        {!isFreelancer && (
+          <Link to="/projects/new" className="btn btn-primary">
+            <PlusIcon size={16} />
+            New project
+          </Link>
+        )}
       </header>
 
-      {error && <p className="alert">{error}</p>}
+      {error && <p className="alert" role="alert">{error}</p>}
 
       {flat.length > 0 && (
         <div className="stats-row">
@@ -102,7 +107,7 @@ export default function Deliverables() {
         </div>
       )}
 
-      <div className="filter-bar">
+      <div className="filter-bar" role="group" aria-label="Filter deliverables by status">
         <FilterChip label="All" count={counts.all} active={filter === "all"} onClick={() => setFilter("all")} />
         <FilterChip label="In review" count={counts.in_review} active={filter === "in_review"} onClick={() => setFilter("in_review")} />
         <FilterChip
@@ -115,7 +120,7 @@ export default function Deliverables() {
       </div>
 
       {!rows && !error && (
-        <div className="inbox-list">
+        <div className="inbox-list" aria-busy="true">
           {[0, 1, 2].map((i) => <div className="skeleton" style={{ height: 104 }} key={i} />)}
         </div>
       )}
@@ -158,7 +163,11 @@ export default function Deliverables() {
                 </div>
                 <div className="inbox-side">
                   <span className={`pill pill-${statusTone(project.status)}`}>{statusText(project.status)}</span>
-                  {href && <span className="inbox-arrow">→</span>}
+                  {href && (
+                    <span className="inbox-arrow">
+                      <ArrowRightIcon size={16} />
+                    </span>
+                  )}
                 </div>
               </>
             );
@@ -180,6 +189,7 @@ export default function Deliverables() {
 
       {rows && flat.length === 0 && (
         <div className="empty-state">
+          <span className="empty-state-icon" aria-hidden="true"><InboxIcon size={20} /></span>
           <h2>No deliverables yet</h2>
           <p>
             Once a proposal is approved, submit work against a milestone from the project page and it will show up here.
@@ -190,30 +200,12 @@ export default function Deliverables() {
 
       {rows && flat.length > 0 && visible.length === 0 && (
         <div className="empty-state">
+          <span className="empty-state-icon" aria-hidden="true"><InboxIcon size={20} /></span>
           <h2>Nothing {filter.replace("_", " ")}</h2>
           <p>Switch the filter to see the rest of your deliverables.</p>
           <button className="btn" onClick={() => setFilter("all")}>Show all</button>
         </div>
       )}
-    </main>
-  );
-}
-
-function FilterChip({
-  label,
-  count,
-  active,
-  onClick,
-}: {
-  label: string;
-  count: number;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button className={`filter-chip${active ? " is-active" : ""}`} onClick={onClick} type="button">
-      {label}
-      <span className="filter-count">{count}</span>
-    </button>
+    </AppShell>
   );
 }
