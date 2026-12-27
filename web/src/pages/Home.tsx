@@ -90,7 +90,6 @@ export default function Home() {
               ) : health ? (
                 <>
                   <span>API online</span>
-                  <code>db: {health.db}</code>
                 </>
               ) : (
                 <span>Checking API…</span>
