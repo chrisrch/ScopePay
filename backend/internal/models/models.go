@@ -73,8 +73,21 @@ type Project struct {
 	Status          ProjectStatus `gorm:"type:varchar(32);default:draft" json:"status"`
 	ShareToken      string        `gorm:"uniqueIndex" json:"shareToken"`
 	Milestones      []Milestone   `json:"milestones,omitempty"`
+	Review          *Review       `json:"review,omitempty"`
 	CreatedAt       time.Time     `json:"createdAt"`
 	UpdatedAt       time.Time     `json:"updatedAt"`
+}
+
+type Review struct {
+	ID           uint      `gorm:"primaryKey" json:"id"`
+	ProjectID    uint      `gorm:"uniqueIndex;not null" json:"projectId"`
+	ClientID     uint      `gorm:"index;not null" json:"clientId"`
+	FreelancerID uint      `gorm:"index;not null" json:"freelancerId"`
+	Rating       int       `json:"rating"`
+	Comment      string    `gorm:"type:text" json:"comment"`
+	Project      *Project  `gorm:"foreignKey:ProjectID" json:"-"`
+	CreatedAt    time.Time `json:"createdAt"`
+	UpdatedAt    time.Time `json:"updatedAt"`
 }
 
 type Milestone struct {
@@ -114,8 +127,8 @@ type Deliverable struct {
 type Payment struct {
 	ID              uint          `gorm:"primaryKey" json:"id"`
 	MilestoneID     uint          `gorm:"index;not null" json:"milestoneId"`
-	PayPalOrderID   string        `gorm:"uniqueIndex" json:"paypalOrderId"`
-	PayPalCaptureID string        `gorm:"index" json:"paypalCaptureId"`
+	PaymentIntentID  string        `gorm:"uniqueIndex" json:"paymentIntentId"`
+	PaymentCaptureID string        `gorm:"index" json:"paymentCaptureId"`
 	AmountCents     int64         `json:"amountCents"`
 	Status          PaymentStatus `gorm:"type:varchar(32);default:created" json:"status"`
 	RawJSON         string        `gorm:"type:text" json:"-"`
@@ -125,7 +138,7 @@ type Payment struct {
 
 type WebhookEvent struct {
 	ID            uint       `gorm:"primaryKey" json:"id"`
-	PayPalEventID string     `gorm:"uniqueIndex;not null" json:"paypalEventId"`
+	PaymentEventID string     `gorm:"uniqueIndex;not null" json:"paymentEventId"`
 	Type          string     `json:"type"`
 	Verified      bool       `json:"verified"`
 	ProcessedAt   *time.Time `json:"processedAt,omitempty"`

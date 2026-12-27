@@ -51,6 +51,10 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	searchSvc := service.NewSearchService(userStore, projectStore)
 	searchHandler := handlers.NewSearchHandler(searchSvc)
 
+	reviewStore := gormstore.NewReviewStore(database)
+	profileSvc := service.NewProfileService(userStore, projectStore, reviewStore)
+	profileHandler := handlers.NewProfileHandler(profileSvc)
+
 	origins := []string{"http://localhost:5173"}
 	if v := os.Getenv("CORS_ORIGINS"); v != "" {
 		origins = []string{}
@@ -91,6 +95,7 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	projects.GET("/:id/deliverables/:did/file", deliverableHandler.File)
 	projects.POST("/:id/deliverables/:did/approve", deliverableHandler.Review)
 	projects.POST("/:id/deliverables/:did/request-changes", deliverableHandler.RequestChanges)
+	projects.POST("/:id/review", profileHandler.CreateReview)
 
 	// User & Auth Endpoint
 	r.POST("/auth/register", authHandler.Register)
@@ -100,6 +105,7 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	users := r.Group("/users", auth.RequireAuth(cfg.JWTSecret))
 	users.GET("", searchHandler.SearchUser)
 	users.GET("/:id", userHandler.GetUser)
+	users.GET("/:id/profile", profileHandler.Get)
 
 	search := r.Group("/search", auth.RequireAuth(cfg.JWTSecret))
 	search.GET("/projects", searchHandler.SearchProject)
