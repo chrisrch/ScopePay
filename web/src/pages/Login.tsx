@@ -3,7 +3,22 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import type { ApiError } from "../api/client";
 import AuthLayout from "../components/AuthLayout";
-import { EyeIcon, EyeOffIcon } from "../components/Icons";
+import { EyeIcon, EyeOffIcon, UsersIcon } from "../components/Icons";
+
+const DEMO_PASSWORD = "demo1234";
+
+const DEMO_ACCOUNTS = [
+  {
+    label: "Demo client",
+    hint: "Alex Morgan · hiring",
+    email: "client@demo.scopepay.app",
+  },
+  {
+    label: "Demo freelancer",
+    hint: "Jordan Lee · delivering",
+    email: "freelancer@demo.scopepay.app",
+  },
+];
 
 export default function Login() {
   const { login } = useAuth();
@@ -28,12 +43,53 @@ export default function Login() {
     }
   }
 
+  async function loginAsDemo(demoEmail: string) {
+    setError(null);
+    setSubmitting(true);
+    try {
+      await login(demoEmail, DEMO_PASSWORD);
+      navigate("/projects");
+    } catch (err) {
+      setError((err as ApiError).error?.message ?? "demo login failed");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <AuthLayout
       title="Sign in"
       subtitle="Welcome back. Pick up where your projects left off."
       footer={<>No account? <Link to="/register">Create one</Link></>}
     >
+      <div className="demo-login">
+        <p className="demo-login-title">
+          <UsersIcon size={15} />
+          Try it without signing up
+        </p>
+        <div className="demo-login-grid">
+          {DEMO_ACCOUNTS.map((acct) => (
+            <button
+              key={acct.email}
+              type="button"
+              className="demo-account"
+              disabled={submitting}
+              onClick={() => void loginAsDemo(acct.email)}
+            >
+              <strong>{acct.label}</strong>
+              <span>{acct.hint}</span>
+            </button>
+          ))}
+        </div>
+        <p className="demo-login-hint">
+          One click signs in with pre-filled demo projects, milestones and reviews.
+        </p>
+      </div>
+
+      <div className="auth-or" aria-hidden="true">
+        <span>or sign in with email</span>
+      </div>
+
       <form onSubmit={submit} className="auth-form">
         <label className="field">
           Email
