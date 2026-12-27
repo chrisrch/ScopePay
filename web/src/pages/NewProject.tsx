@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { createProject } from "../api/projects";
 import AppShell from "../components/AppShell";
 import { ArrowLeftIcon } from "../components/Icons";
 import type { ApiError } from "../api/client";
 
 export default function NewProject() {
-  const [freelancerName, setFreelancerName] = useState("");
-  const [freelancerEmail, setFreelancerEmail] = useState("");
+  const [searchParams] = useSearchParams();
+  const [freelancerName, setFreelancerName] = useState(() => searchParams.get("freelancerName") ?? "");
+  const [freelancerEmail, setFreelancerEmail] = useState(() => searchParams.get("freelancerEmail") ?? "");
   const [rawRequest, setRawRequest] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);

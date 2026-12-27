@@ -253,8 +253,8 @@ export default function Share() {
       </div>
 
       <p className="share-footnote">
-        Payments are made directly to the freelancer's PayPal account. ScopePay does not hold or
-        escrow funds.
+        Payments are processed through the payment API directly to the freelancer. ScopePay does not
+        hold or escrow funds.
       </p>
     </main>
   );

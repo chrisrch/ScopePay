@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
-import { FolderIcon, InboxIcon, LogOutIcon, UsersIcon } from "./Icons";
+import { FolderIcon, InboxIcon, LogOutIcon, SearchIcon } from "./Icons";
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return isActive ? "ui-nav-link is-active" : "ui-nav-link";
@@ -31,15 +31,15 @@ export default function AppNav() {
           <InboxIcon size={17} />
           Deliverables
         </NavLink>
-        <NavLink to="/users" className={navLinkClass}>
-          <UsersIcon size={17} />
-          Users
+        <NavLink to="/search" className={navLinkClass}>
+          <SearchIcon size={17} />
+          Search
         </NavLink>
       </nav>
 
       <div className="app-sidebar-foot">
         {user && (
-          <div className="app-user">
+          <Link to={`/users/${user.id}`} className="app-user app-user-link">
             <span className="ui-avatar" aria-hidden="true">
               {(user.name || user.email).charAt(0).toUpperCase()}
             </span>
@@ -50,7 +50,7 @@ export default function AppNav() {
               <span className="app-user-email" title={user.email}>{user.email}</span>
             </div>
             {roleLabel && <span className="app-user-role">{roleLabel}</span>}
-          </div>
+          </Link>
         )}
         <button
           className="btn btn-ghost btn-sm app-logout"

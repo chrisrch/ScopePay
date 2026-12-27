@@ -38,8 +38,8 @@ export default function AuthLayout({ title, subtitle, children, footer }: AuthLa
         </div>
 
         <p className="auth-aside-foot">
-          Payments are made directly to the freelancer's PayPal account. ScopePay does not hold or
-          escrow funds.
+          Payments are processed through the payment API directly to the freelancer. ScopePay does
+          not hold or escrow funds.
         </p>
       </aside>
 

@@ -11,6 +11,8 @@ import "./styles/public.css";
 import "./styles/app.css";
 import "./styles/deliverables.css";
 import "./styles/users.css";
+import "./styles/search.css";
+import "./styles/profile.css";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Projects from "./pages/Projects";
 import NewProject from "./pages/NewProject";
@@ -18,6 +20,8 @@ import ProjectDetail from "./pages/ProjectDetail";
 import Share from "./pages/Share";
 import Deliverables from "./pages/Deliverables";
 import Users from "./pages/Users";
+import Search from "./pages/Search";
+import UserProfile from "./pages/UserProfile";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -34,6 +38,8 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/projects/:id" element={<ProjectDetail />} />
             <Route path="/deliverables" element={<Deliverables />} />
             <Route path="/users" element={<Users />} />
+            <Route path="/users/:id" element={<UserProfile />} />
+            <Route path="/search" element={<Search />} />
           </Route>
         </Routes>
       </AuthProvider>

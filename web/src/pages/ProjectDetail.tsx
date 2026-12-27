@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { ApiError } from "../api/client";
 import {
@@ -24,6 +24,9 @@ import {
 } from "../components/Icons";
 import { formatMoney } from "../lib/money";
 import { milestoneText, milestoneTone, statusText, statusTone } from "../lib/status";
+import { reviewProject } from "../api/projects";
+import Stars from "../components/Stars";
+import { useAuth } from "../auth/AuthContext";
 
 export default function ProjectDetail() {
   const { id } = useParams();
@@ -455,6 +458,93 @@ export default function ProjectDetail() {
           allowSubmit={project.status === "approved" || project.status === "in_progress"}
         />
       )}
+
+      {project.status === "complete" && (
+        <ReviewSection project={project} onChanged={refreshAll} />
+      )}
     </AppShell>
+  );
+}
+
+function ReviewSection({ project, onChanged }: { project: Project; onChanged: () => Promise<void> }) {
+  const { user } = useAuth();
+  const isClient = user?.role === "client";
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const existing = project.review;
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (rating < 1) {
+      setError("Pick a rating from 1 to 5 stars.");
+      return;
+    }
+    setError(null);
+    setSaving(true);
+    try {
+      await reviewProject(project.id, { rating, comment: comment.trim() });
+      setRating(0);
+      setComment("");
+      await onChanged();
+    } catch (err) {
+      const apiErr = (err as ApiError).error;
+      setError(Object.values(apiErr?.fields ?? {})[0] ?? apiErr?.message ?? "failed to save review");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="block">
+      <div className="block-head">
+        <div>
+          <h2>Review</h2>
+          <p className="block-sub">
+            {existing
+              ? "Feedback left for the freelancer on this completed project."
+              : isClient
+                ? "Rate the freelancer and share how the project went."
+                : "Your client can leave a review once the project is complete."}
+          </p>
+        </div>
+      </div>
+
+      {existing ? (
+        <div className="review-card">
+          <div className="review-card-top">
+            <Stars value={existing.rating} />
+          </div>
+          {existing.comment && <p className="review-comment">{existing.comment}</p>}
+        </div>
+      ) : isClient ? (
+        <form className="review-form" onSubmit={submit}>
+          <div className="field">
+            Rating
+            <Stars value={rating} size={22} onChange={setRating} />
+          </div>
+          <label className="field">
+            Comment
+            <textarea
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              rows={3}
+              maxLength={2000}
+              placeholder="What went well? Anything future clients should know?"
+            />
+          </label>
+          {error && <p className="alert" role="alert">{error}</p>}
+          <div className="form-actions">
+            <button className="btn btn-primary" type="submit" disabled={saving}>
+              {saving ? "Posting…" : "Post review"}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <p className="block-meta">No review yet.</p>
+      )}
+    </section>
   );
 }

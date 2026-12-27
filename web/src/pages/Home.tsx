@@ -51,7 +51,7 @@ export default function Home() {
           <h1 className="landing-title">Freelance projects, agreed before work starts.</h1>
           <p className="landing-sub">
             Turn a client's message into a scoped proposal with milestone payments, share a single
-            link, and collect each approved deliverable — paid directly to your PayPal.
+            link, and collect each approved deliverable — paid directly via the payment API.
           </p>
 
           <div className="landing-actions">
@@ -193,7 +193,7 @@ export default function Home() {
 
       <footer className="landing-foot">
         <span>ScopePay — proposals, milestones, and reviewed deliverables.</span>
-        <span>Payments are made directly to the freelancer's PayPal account.</span>
+        <span>Payments are processed through the payment API.</span>
       </footer>
     </main>
   );
