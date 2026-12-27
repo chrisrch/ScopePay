@@ -13,6 +13,7 @@ import "./styles/deliverables.css";
 import "./styles/users.css";
 import "./styles/search.css";
 import "./styles/profile.css";
+import "./styles/roadmap.css";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Projects from "./pages/Projects";
 import NewProject from "./pages/NewProject";
@@ -22,11 +23,13 @@ import Deliverables from "./pages/Deliverables";
 import Users from "./pages/Users";
 import Search from "./pages/Search";
 import UserProfile from "./pages/UserProfile";
+import RoadmapNotice from "./components/RoadmapNotice";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
+        <RoadmapNotice />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
