@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: scopepay
+      POSTGRES_PASSWORD: scopepay
+      POSTGRES_DB: scopepay
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scopepay -d scopepay"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: "8081"
+      DEV_MODE: "1"
+      DB_DRIVER: postgres
+      DB_DSN: "host=db user=scopepay password=scopepay dbname=scopepay port=5432 sslmode=disable"
+      CORS_ORIGINS: "http://localhost:5173"
+      PUBLIC_BASE_URL: "http://localhost:8081"
+      JWT_SECRET: "dev-secret-change-me"
+      UPLOAD_DIR: /app/uploads
+      MAX_UPLOAD_MB: "25"
+      DEMO_SEED: "1"
+    ports:
+      - "8081:8081"
+    volumes:
+      - uploads:/app/uploads
+
+volumes:
+  pgdata:
+  uploads:

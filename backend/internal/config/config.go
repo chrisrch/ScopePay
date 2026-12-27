@@ -15,6 +15,7 @@ type Config struct {
 	JWTSecret     string
 	UploadDir     string
 	MaxUploadMB   int64
+	DemoSeed      bool
 }
 
 func Validate(cfg Config) error {
@@ -37,6 +38,7 @@ func Load() Config {
 		JWTSecret:     env("JWT_SECRET", ""),
 		UploadDir:     env("UPLOAD_DIR", "uploads"),
 		MaxUploadMB:   envInt("MAX_UPLOAD_MB", 25),
+		DemoSeed:      env("DEMO_SEED", "0") == "1",
 	}
 
 	if err := Validate(cfg); err != nil {

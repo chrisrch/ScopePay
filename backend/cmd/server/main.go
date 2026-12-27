@@ -1,11 +1,13 @@
 package main
 
 import (
+	"context"
 	"log"
 
 	"github.com/gadzz/scopepay/internal/config"
 	"github.com/gadzz/scopepay/internal/db"
 	"github.com/gadzz/scopepay/internal/router"
+	"github.com/gadzz/scopepay/internal/seed"
 )
 
 func main() {
@@ -17,6 +19,13 @@ func main() {
 	}
 	if err := db.Migrate(database); err != nil {
 		log.Fatalf("migrate: %v", err)
+	}
+
+	if cfg.DemoSeed {
+		if err := seed.Run(context.Background(), database); err != nil {
+			log.Fatalf("seed: %v", err)
+		}
+		log.Printf("demo data ready")
 	}
 
 	r := router.New(cfg, database)
