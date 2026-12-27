@@ -29,7 +29,7 @@ func (s *ProjectStore) Create(ctx context.Context, p *models.Project) error {
 func (s *ProjectStore) GetByID(ctx context.Context, id uint) (*models.Project, error) {
 	var out models.Project
 
-	err := s.db.WithContext(ctx).Preload("Milestones").First(&out, id).Error
+	err := s.db.WithContext(ctx).Preload("Milestones").Preload("Review").First(&out, id).Error
 
 	if err != nil {
 		if errors.Is(err, pgorm.ErrRecordNotFound) {
@@ -107,4 +107,17 @@ func (s *ProjectStore) SearchProjects(ctx context.Context, query dto.ProjectSear
 		return nil, 0, err
 	}
 	return projects, total, nil
+}
+
+func (s *ProjectStore) ListCompletedByFreelancer(ctx context.Context, freelancerID uint) ([]models.Project, error) {
+	var out []models.Project
+
+	err := s.db.WithContext(ctx).
+		Preload("Milestones").
+		Where("freelancer_id = ?", freelancerID).
+		Where("status = ?", models.ProjectComplete).
+		Order("updated_at DESC").
+		Find(&out).Error
+
+	return out, err
 }
