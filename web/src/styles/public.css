@@ -120,14 +120,6 @@
   box-shadow: 0 0 0 3px rgba(240, 68, 56, 0.16);
 }
 
-.status-strip code {
-  padding: 0.08rem 0.35rem;
-  border-radius: 5px;
-  background: #f2f4f7;
-  font-size: 0.72rem;
-  color: #344054;
-}
-
 /* Decorative product preview on the hero. */
 .landing-preview {
   position: relative;
