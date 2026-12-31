@@ -1,4 +1,5 @@
 const BASE_URL = import.meta.env.VITE_API_URL ?? "/api";
+export { BASE_URL };
 
 export type ApiError = { error: { code: string; message: string; fields?: Record<string, string> } };
 

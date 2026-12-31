@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { type ApiError } from "../api/client";
 import { getUserProfile, type UserProfile } from "../api/users";
 import AppShell from "../components/AppShell";
 import Stars from "../components/Stars";
-import { ArrowLeftIcon, FolderIcon, PlusIcon, UsersIcon } from "../components/Icons";
+import { ArrowLeftIcon, FolderIcon, PlusIcon, SendIcon, UsersIcon } from "../components/Icons";
 import { useAuth } from "../auth/AuthContext";
+import { useChat } from "../context/ChatContext";
 
 function formatDate(iso: string): string {
   const d = new Date(iso);
@@ -17,8 +18,12 @@ export default function UserProfile() {
   const { id } = useParams();
   const userId = Number(id);
   const { user } = useAuth();
+  const { openConversation } = useChat();
+  const navigate = useNavigate();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [chatError, setChatError] = useState<string | null>(null);
+  const [startingChat, setStartingChat] = useState(false);
 
   useEffect(() => {
     if (!Number.isInteger(userId) || userId <= 0) {
@@ -59,7 +64,21 @@ export default function UserProfile() {
   const isFreelancer = profile.role === "freelancer";
   const isOwnProfile = user?.id === profile.id;
   const canInvite = user?.role === "client" && isFreelancer && !isOwnProfile;
+  const canMessage = user !== null && user.role !== profile.role && !isOwnProfile;
   const inviteHref = `/projects/new?freelancerName=${encodeURIComponent(profile.name)}&freelancerEmail=${encodeURIComponent(profile.email)}`;
+
+  async function startChat() {
+    setChatError(null);
+    setStartingChat(true);
+    try {
+      const conv = await openConversation(profile!.id);
+      navigate(`/messages/${conv.id}`);
+    } catch (e) {
+      setChatError((e as ApiError).error?.message ?? "failed to start chat");
+    } finally {
+      setStartingChat(false);
+    }
+  }
 
   return (
     <AppShell>
@@ -80,15 +99,25 @@ export default function UserProfile() {
             </p>
           </div>
         </div>
-        {canInvite && (
+        {(canInvite || canMessage) && (
           <div className="page-actions">
-            <Link to={inviteHref} className="btn btn-primary">
-              <PlusIcon size={16} />
-              Invite to project
-            </Link>
+            {canMessage && (
+              <button className="btn" type="button" onClick={() => void startChat()} disabled={startingChat}>
+                <SendIcon size={15} />
+                {startingChat ? "Opening…" : "Message"}
+              </button>
+            )}
+            {canInvite && (
+              <Link to={inviteHref} className="btn btn-primary">
+                <PlusIcon size={16} />
+                Invite to project
+              </Link>
+            )}
           </div>
         )}
       </header>
+
+      {chatError && <p className="alert" role="alert">{chatError}</p>}
 
       {isFreelancer && (
         <div className="stats-row">
