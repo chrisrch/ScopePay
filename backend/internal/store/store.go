@@ -50,3 +50,24 @@ type DeliverableStore interface {
 	GetByID(ctx context.Context, id uint) (*models.Deliverable, error)
 	ListByProject(ctx context.Context, projectID uint) ([]models.Deliverable, error)
 }
+
+type ChatStore interface {
+	GetByID(ctx context.Context, id uint) (*models.Conversation, error)
+	FindOrCreatePair(ctx context.Context, clientID, freelancerID uint) (*models.Conversation, error)
+	ListForUser(ctx context.Context, userID uint) ([]models.Conversation, error)
+	Touch(ctx context.Context, id uint) error
+}
+
+type MessageStore interface {
+	Create(ctx context.Context, p *models.Message) error
+	ListByConversation(ctx context.Context, convId, beforeId, limit uint) ([]models.Message, error)
+	MarkRead(ctx context.Context, convId, readerId uint) error
+	UnreadCounts(ctx context.Context, userId uint) (int64, error)
+	UnreadCountByConversation(ctx context.Context, userId, convId uint) (int64, error)
+	LastMessage(ctx context.Context, convId uint) (*models.Message, error)
+}
+
+type TicketStore interface {
+	Generate(ctx context.Context, ticket dto.ChatTicket) (string, error)
+	Consume(ctx context.Context, ticket string) (*dto.ChatTicket, error)
+}

@@ -15,6 +15,7 @@ import "./styles/search.css";
 import "./styles/profile.css";
 import "./styles/roadmap.css";
 import "./styles/login-demo.css";
+import "./styles/messages.css";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Projects from "./pages/Projects";
 import NewProject from "./pages/NewProject";
@@ -25,11 +26,14 @@ import Users from "./pages/Users";
 import Search from "./pages/Search";
 import UserProfile from "./pages/UserProfile";
 import RoadmapNotice from "./components/RoadmapNotice";
+import Messages from "./pages/Messages";
+import { ChatProvider } from "./context/ChatContext";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
+        <ChatProvider>
         <RoadmapNotice />
         <Routes>
           <Route path="/" element={<Home />} />
@@ -44,8 +48,11 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/users" element={<Users />} />
             <Route path="/users/:id" element={<UserProfile />} />
             <Route path="/search" element={<Search />} />
+            <Route path="/messages" element={<Messages />} />
+            <Route path="/messages/:conversationId" element={<Messages />} />
           </Route>
         </Routes>
+        </ChatProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
