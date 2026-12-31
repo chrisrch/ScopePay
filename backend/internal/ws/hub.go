@@ -1,40 +1,73 @@
 package ws
 
+import "sync"
+
+// Hub keeps track of the live WebSocket connections for each user.
 type Hub struct {
-	clients    map[*Client]bool
-	broadcast  chan []byte
-	register   chan *Client
-	unregister chan *Client
+	mu      sync.Mutex
+	clients map[uint]map[*Client]struct{}
 }
 
 func NewHub() *Hub {
 	return &Hub{
-		broadcast:  make(chan []byte),
-		register:   make(chan *Client),
-		unregister: make(chan *Client),
-		clients:    make(map[*Client]bool),
+		clients: make(map[uint]map[*Client]struct{}),
 	}
 }
 
-func (h *Hub) Run() {
-	for {
-		select {
-		case client := <-h.register:
-			h.clients[client] = true
-		case client := <-h.unregister:
-			if _, ok := h.clients[client]; ok {
-				delete(h.clients, client)
-				close(client.send)
-			}
-		case message := <-h.broadcast:
-			for client := range h.clients {
-				select {
-				case client.send <- message:
-				default:
-					close(client.send)
-					delete(h.clients, client)
-				}
+func (h *Hub) Register(c *Client) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+
+	if h.clients[c.UserID] == nil {
+		h.clients[c.UserID] = make(map[*Client]struct{})
+	}
+	h.clients[c.UserID][c] = struct{}{}
+}
+
+func (h *Hub) Unregister(c *Client) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+
+	set, ok := h.clients[c.UserID]
+	if !ok {
+		return
+	}
+	if _, exists := set[c]; exists {
+		delete(set, c)
+		close(c.Send)
+	}
+	if len(set) == 0 {
+		delete(h.clients, c.UserID)
+	}
+}
+
+// SendToUsers pushes data to every open connection of the given users.
+// Clients whose send buffer is full are disconnected instead of blocking.
+func (h *Hub) SendToUsers(userIDs []uint, data []byte) {
+	var drop []*Client
+
+	h.mu.Lock()
+	for _, id := range userIDs {
+		set, ok := h.clients[id]
+		if !ok {
+			continue
+		}
+		for c := range set {
+			select {
+			case c.Send <- data:
+			default:
+				delete(set, c)
+				drop = append(drop, c)
 			}
 		}
+		if len(set) == 0 {
+			delete(h.clients, id)
+		}
+	}
+	h.mu.Unlock()
+
+	for _, c := range drop {
+		close(c.Send)
+		c.Conn.Close()
 	}
 }

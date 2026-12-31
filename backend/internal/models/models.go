@@ -125,23 +125,41 @@ type Deliverable struct {
 }
 
 type Payment struct {
-	ID              uint          `gorm:"primaryKey" json:"id"`
-	MilestoneID     uint          `gorm:"index;not null" json:"milestoneId"`
+	ID               uint          `gorm:"primaryKey" json:"id"`
+	MilestoneID      uint          `gorm:"index;not null" json:"milestoneId"`
 	PaymentIntentID  string        `gorm:"uniqueIndex" json:"paymentIntentId"`
 	PaymentCaptureID string        `gorm:"index" json:"paymentCaptureId"`
-	AmountCents     int64         `json:"amountCents"`
-	Status          PaymentStatus `gorm:"type:varchar(32);default:created" json:"status"`
-	RawJSON         string        `gorm:"type:text" json:"-"`
-	CreatedAt       time.Time     `json:"createdAt"`
-	UpdatedAt       time.Time     `json:"updatedAt"`
+	AmountCents      int64         `json:"amountCents"`
+	Status           PaymentStatus `gorm:"type:varchar(32);default:created" json:"status"`
+	RawJSON          string        `gorm:"type:text" json:"-"`
+	CreatedAt        time.Time     `json:"createdAt"`
+	UpdatedAt        time.Time     `json:"updatedAt"`
 }
 
 type WebhookEvent struct {
-	ID            uint       `gorm:"primaryKey" json:"id"`
+	ID             uint       `gorm:"primaryKey" json:"id"`
 	PaymentEventID string     `gorm:"uniqueIndex;not null" json:"paymentEventId"`
-	Type          string     `json:"type"`
-	Verified      bool       `json:"verified"`
-	ProcessedAt   *time.Time `json:"processedAt,omitempty"`
-	RawJSON       string     `gorm:"type:text" json:"-"`
-	CreatedAt     time.Time  `json:"createdAt"`
+	Type           string     `json:"type"`
+	Verified       bool       `json:"verified"`
+	ProcessedAt    *time.Time `json:"processedAt,omitempty"`
+	RawJSON        string     `gorm:"type:text" json:"-"`
+	CreatedAt      time.Time  `json:"createdAt"`
+}
+
+type Conversation struct {
+	ID           uint      `gorm:"primaryKey" json:"id"`
+	ClientID     uint      `gorm:"uniqueIndex:idx_conv_pair,priority:1;not null" json:"clientId"`
+	FreelancerID uint      `gorm:"uniqueIndex:idx_conv_pair,priority:2;not null" json:"freelancerId"`
+	CreatedAt    time.Time `json:"createdAt"`
+	UpdatedAt    time.Time `json:"updatedAt"`
+	Messages     []Message `json:"messages,omitempty"`
+}
+
+type Message struct {
+	ID             uint       `gorm:"primaryKey" json:"id"`
+	ConversationID uint       `gorm:"index;not null" json:"conversationId"`
+	SenderID       uint       `gorm:"index;not null" json:"senderId"`
+	Body           string     `gorm:"type:text" json:"body"`
+	ReadAt         *time.Time `json:"readAt,omitempty"`
+	CreatedAt      time.Time  `json:"createdAt"`
 }

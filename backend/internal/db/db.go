@@ -37,5 +37,7 @@ func Migrate(gdb *gorm.DB) error {
 		&models.Review{},
 		&models.Payment{},
 		&models.WebhookEvent{},
+		&models.Conversation{},
+		&models.Message{},
 	)
 }

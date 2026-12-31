@@ -8,6 +8,7 @@ import (
 	"github.com/gadzz/scopepay/internal/auth"
 	"github.com/gadzz/scopepay/internal/config"
 	"github.com/gadzz/scopepay/internal/httpx"
+	"github.com/gadzz/scopepay/internal/ws"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -32,6 +33,21 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	userSvc := service.NewUserService(userStore)
 	userHandler := handlers.NewUserHandler(userSvc)
 
+	origins := []string{"http://localhost:5173"}
+	if v := os.Getenv("CORS_ORIGINS"); v != "" {
+		origins = []string{}
+		for _, o := range splitAndTrim(v) {
+			origins = append(origins, o)
+		}
+	}
+
+	chatStore := gormstore.NewChatStore(database)
+	messageStore := gormstore.NewMessageStore(database)
+	ticketStore := gormstore.NewTicketStore()
+	hub := ws.NewHub()
+	chatSvc := service.NewChatService(userStore, messageStore, chatStore, ticketStore, hub)
+	chatHandler := handlers.NewChatHandler(chatSvc, hub, ws.NewUpgrader(origins))
+
 	projectStore := gormstore.NewProjectStore(database)
 	projectSvc := service.NewProjectService(projectStore, userStore)
 	projectHandler := handlers.NewProjectHandler(projectSvc, cfg.PublicBaseURL)
@@ -54,14 +70,6 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	reviewStore := gormstore.NewReviewStore(database)
 	profileSvc := service.NewProfileService(userStore, projectStore, reviewStore)
 	profileHandler := handlers.NewProfileHandler(profileSvc)
-
-	origins := []string{"http://localhost:5173"}
-	if v := os.Getenv("CORS_ORIGINS"); v != "" {
-		origins = []string{}
-		for _, o := range splitAndTrim(v) {
-			origins = append(origins, o)
-		}
-	}
 
 	r.Use(cors.New(cors.Config{
 		AllowOrigins:     origins,
@@ -101,6 +109,18 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	r.POST("/auth/register", authHandler.Register)
 	r.POST("/auth/login", authHandler.Login)
 	r.GET("/auth/me", auth.RequireAuth(cfg.JWTSecret), authHandler.Me)
+
+	chat := r.Group("/chat", auth.RequireAuth(cfg.JWTSecret))
+	chat.POST("/ws-ticket", chatHandler.RequestTicket)
+	chat.GET("/unread", chatHandler.UnreadTotal)
+	r.GET("/chat/ws", chatHandler.ServeWS)
+
+	conversations := r.Group("/conversations", auth.RequireAuth(cfg.JWTSecret))
+	conversations.GET("", chatHandler.ListConversations)
+	conversations.POST("", chatHandler.OpenConversation)
+	conversations.GET("/:id/messages", chatHandler.ListMessages)
+	conversations.POST("/:id/messages", chatHandler.SendMessage)
+	conversations.POST("/:id/read", chatHandler.MarkRead)
 
 	users := r.Group("/users", auth.RequireAuth(cfg.JWTSecret))
 	users.GET("", searchHandler.SearchUser)
