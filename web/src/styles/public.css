@@ -620,8 +620,9 @@
 
 /* ---------- share page ---------- */
 
-.share-page {
+.share-wrap {
   max-width: 880px;
+  margin-inline: auto;
 }
 
 .share-page .ui-topbar {
@@ -635,37 +636,30 @@
   -webkit-backdrop-filter: none;
 }
 
+.share-public-bar {
+  margin-bottom: 1.5rem;
+}
+
+.share-signin {
+  margin-top: 1rem;
+}
+
 @media (max-width: 640px) {
   .share-page .ui-topbar {
-    padding: 0.7rem 1rem;
+    padding: 0 0 0.5rem;
+    gap: 0.5rem;
+  }
+  .share-page .ui-topbar .ui-nav {
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+  .share-wrap .page-hero .title-row {
+    gap: 0.4rem;
   }
 }
 
 .share-loading {
   height: 320px;
-}
-
-.share-hero {
-  padding: 1.5rem 0 1.75rem;
-}
-
-.share-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.7rem, 4vw, 2.35rem);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-
-.share-sub {
-  margin: 0.7rem 0 0;
-  font-size: 0.97rem;
-  line-height: 1.6;
-  color: var(--ink-soft);
-  max-width: 62ch;
 }
 
 .share-block {
@@ -741,32 +735,17 @@
   max-width: 56ch;
 }
 
-.share-cta {
-  padding: 0.68rem 1.4rem;
-  border: 1px solid #4338ca;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(180deg, #5850ec 0%, var(--accent) 100%);
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12), var(--shadow-accent);
-  color: #fff;
-  font: inherit;
-  font-size: 0.89rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 0.15s var(--ease), transform 0.06s var(--ease), opacity 0.15s;
+/* Action buttons: same size/padding for approve and request changes */
+.share-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  flex: none;
 }
 
-.share-cta:hover:not(:disabled) {
-  background: linear-gradient(180deg, #4f46e5 0%, var(--accent-hover) 100%);
-}
-
-.share-cta:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.share-cta:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.share-action-buttons .btn {
+  flex: none;
 }
 
 /* states */
@@ -814,15 +793,20 @@
 }
 
 @media (max-width: 640px) {
-  .share-hero {
-    padding: 1rem 0 1.25rem;
-  }
   .share-actions {
     flex-direction: column;
     align-items: stretch;
     padding: 1.15rem;
   }
-  .share-cta {
+  .share-action-buttons {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .share-action-buttons .btn {
+    width: 100%;
+  }
+  .share-actions > .btn {
     width: 100%;
   }
   .share-actions-copy {
@@ -833,8 +817,10 @@
   }
   .share-request .form-actions {
     justify-content: stretch;
+    flex-direction: column;
+    align-items: stretch;
   }
   .share-request .form-actions .btn {
-    flex: 1 1 auto;
+    width: 100%;
   }
 }

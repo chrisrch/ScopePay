@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import type { ApiError } from "../api/client";
 import AuthLayout from "../components/AuthLayout";
@@ -27,6 +27,8 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from ?? "/projects";
   const [submitting, setSubmitting] = useState(false);
 
   async function submit(e: FormEvent) {
@@ -35,7 +37,7 @@ export default function Login() {
     setSubmitting(true);
     try {
       await login(email, password);
-      navigate("/projects");
+      navigate(from, { replace: true });
     } catch (err) {
       setError((err as ApiError).error?.message ?? "login failed");
     } finally {
@@ -48,7 +50,7 @@ export default function Login() {
     setSubmitting(true);
     try {
       await login(demoEmail, DEMO_PASSWORD);
-      navigate("/projects");
+      navigate(from, { replace: true });
     } catch (err) {
       setError((err as ApiError).error?.message ?? "demo login failed");
     } finally {
