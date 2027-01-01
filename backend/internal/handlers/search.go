@@ -82,6 +82,13 @@ func (h *SearchHandler) SearchProject(c *gin.Context) {
 		return
 	}
 
+	userId, ok := currentUserID(c)
+	if !ok {
+		return
+	}
+
+	query.UserID = userId
+
 	res, err := h.svc.GetProject(c, query)
 	if err != nil {
 		httpx.WriteError(c, err)
@@ -118,6 +125,13 @@ func (h *SearchHandler) SearchAll(c *gin.Context) {
 		})
 		return
 	}
+
+	userId, ok := currentUserID(c)
+	if !ok {
+		return
+	}
+
+	query.UserID = userId
 
 	res, err := h.svc.GetAll(c, query)
 	if err != nil {

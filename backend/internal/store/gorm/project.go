@@ -86,7 +86,7 @@ func (s *ProjectStore) SearchProjects(ctx context.Context, query dto.ProjectSear
 	var projects []models.Project
 	var total int64
 
-	db := s.db.WithContext(ctx).Model(&models.Project{})
+	db := s.db.WithContext(ctx).Model(&models.Project{}).Where("(freelancer_id = ? OR client_id = ?)", query.UserID, query.UserID)
 
 	if query.ID != "" {
 		db = db.Where("id = ?", query.ID)
