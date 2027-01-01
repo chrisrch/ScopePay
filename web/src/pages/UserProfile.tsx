@@ -7,6 +7,7 @@ import Stars from "../components/Stars";
 import { ArrowLeftIcon, FolderIcon, PlusIcon, SendIcon, UsersIcon } from "../components/Icons";
 import { useAuth } from "../auth/AuthContext";
 import { useChat } from "../context/ChatContext";
+import { PresenceDot } from "../components/ConnectionStatus";
 
 function formatDate(iso: string): string {
   const d = new Date(iso);
@@ -18,7 +19,7 @@ export default function UserProfile() {
   const { id } = useParams();
   const userId = Number(id);
   const { user } = useAuth();
-  const { openConversation } = useChat();
+  const { openConversation, presence } = useChat();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -86,6 +87,7 @@ export default function UserProfile() {
         <div className="profile-identity">
           <span className="profile-avatar" aria-hidden="true">
             {(profile.name || profile.email).charAt(0).toUpperCase()}
+            <PresenceDot presence={presence[profile.id]} />
           </span>
           <div>
             <p className="eyebrow">Profile</p>

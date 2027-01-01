@@ -10,7 +10,7 @@ function navLinkClass({ isActive }: { isActive: boolean }) {
 /** Sidebar navigation for the signed-in workspace. */
 export default function AppNav() {
   const { user, logout } = useAuth();
-  const { unreadTotal, connected } = useChat();
+  const { unreadTotal, showPresence, setShowPresence } = useChat();
   const navigate = useNavigate();
 
   const roleLabel =
@@ -50,13 +50,20 @@ export default function AppNav() {
 
       <div className="app-sidebar-foot">
         {user && (
-          <span
-            className={`chat-presence${connected ? " is-online" : ""}`}
-            title={connected ? "Chat connected" : "Chat offline"}
-          >
-            <span className="chat-presence-dot" aria-hidden="true" />
-            {connected ? "Chat online" : "Chat offline"}
-          </span>
+          <div className="app-user-status">
+            <button
+              type="button"
+              className={`presence-toggle${showPresence ? " is-on" : ""}`}
+              onClick={() => void setShowPresence(!showPresence).catch(() => undefined)}
+              title={showPresence ? "Hide my online status" : "Show my online status"}
+              aria-pressed={showPresence}
+            >
+              <span className="presence-toggle-dot" aria-hidden="true" />
+              <span className="presence-toggle-label">
+                {showPresence ? "Status visible" : "Status hidden"}
+              </span>
+            </button>
+          </div>
         )}
         {user && (
           <Link to={`/users/${user.id}`} className="app-user app-user-link">

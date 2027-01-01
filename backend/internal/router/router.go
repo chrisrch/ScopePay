@@ -113,6 +113,8 @@ func New(cfg config.Config, database *gorm.DB) *gin.Engine {
 	chat := r.Group("/chat", auth.RequireAuth(cfg.JWTSecret))
 	chat.POST("/ws-ticket", chatHandler.RequestTicket)
 	chat.GET("/unread", chatHandler.UnreadTotal)
+	chat.GET("/presence", chatHandler.Presence)
+	chat.PATCH("/presence", chatHandler.UpdatePresence)
 	r.GET("/chat/ws", chatHandler.ServeWS)
 
 	conversations := r.Group("/conversations", auth.RequireAuth(cfg.JWTSecret))

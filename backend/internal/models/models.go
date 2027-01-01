@@ -55,6 +55,7 @@ type User struct {
 	Email        string    `gorm:"uniqueIndex;not null" json:"email"`
 	Name         string    `json:"name"`
 	Role         string    `json:"role"`
+	ShowPresence bool      `gorm:"not null;default:true" json:"showPresence"`
 	PasswordHash string    `gorm:"not null" json:"-"`
 	CreatedAt    time.Time `json:"createdAt"`
 	UpdatedAt    time.Time `json:"updatedAt"`

@@ -10,22 +10,35 @@ import {
 } from "react";
 import {
   ChatSocket,
+  getPresence,
   getUnreadTotal,
   listConversations,
   listMessages,
   markRead as apiMarkRead,
   openConversation as apiOpenConversation,
   sendMessage as apiSendMessage,
+  updatePresence as apiUpdatePresence,
   type ChatEvent,
   type ChatMessage,
   type Conversation,
 } from "../api/chat";
 import { useAuth } from "../auth/AuthContext";
 
+export type ConnState = "connected" | "reconnecting" | "offline";
+
+export type PresenceState = {
+  online: boolean;
+  visible: boolean;
+};
+
 type ChatContextValue = {
   conversations: Conversation[];
   unreadTotal: number;
   connected: boolean;
+  connState: ConnState;
+  presence: Record<number, PresenceState>;
+  showPresence: boolean;
+  setShowPresence: (show: boolean) => Promise<void>;
   /** Conversation currently open on screen; incoming messages there are auto-read. */
   activeConversationId: number | null;
   setActiveConversationId: (id: number | null) => void;
@@ -50,7 +63,9 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [unreadTotal, setUnreadTotal] = useState(0);
-  const [connected, setConnected] = useState(false);
+  const [connState, setConnState] = useState<ConnState>("offline");
+  const [presence, setPresence] = useState<Record<number, PresenceState>>({});
+  const [showPresence, setShowPresenceState] = useState(true);
   const [activeConversationId, setActiveConversationId] = useState<number | null>(null);
 
   const listeners = useRef(new Set<(event: ChatEvent) => void>());
@@ -81,6 +96,35 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       // Ignore.
     }
   }, [user]);
+
+  const refreshPresence = useCallback(async () => {
+    if (!user) {
+      setPresence({});
+      return;
+    }
+    try {
+      const snap = await getPresence();
+      const map: Record<number, PresenceState> = {};
+      for (const p of snap.presence) {
+        map[p.userId] = { online: p.online, visible: p.visible };
+      }
+      setPresence(map);
+      setShowPresenceState(snap.showPresence);
+    } catch {
+      // Ignore.
+    }
+  }, [user]);
+
+  const setShowPresence = useCallback(async (show: boolean) => {
+    const prev = showPresence;
+    setShowPresenceState(show);
+    try {
+      await apiUpdatePresence(show);
+    } catch (e) {
+      setShowPresenceState(prev);
+      throw e;
+    }
+  }, [showPresence]);
 
   const markRead = useCallback(async (convId: number) => {
     try {
@@ -117,14 +161,16 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   // Socket lifecycle follows the signed-in user.
   useEffect(() => {
     if (!user) {
-      setConnected(false);
+      setConnState("offline");
       setConversations([]);
       setUnreadTotal(0);
+      setPresence({});
       return;
     }
 
     void refreshConversations();
     void refreshUnread();
+    void refreshPresence();
 
     const socket = new ChatSocket(
       (event) => {
@@ -153,21 +199,44 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           listeners.current.forEach((l) => l(event));
         } else if (event.type === "read") {
           listeners.current.forEach((l) => l(event));
+        } else if (event.type === "presence") {
+          if (event.userId === user.id) return;
+          setPresence((prev) => ({
+            ...prev,
+            [event.userId]: { online: event.online, visible: event.visible },
+          }));
+          setConversations((prev) =>
+            prev.map((c) =>
+              c.otherUser.id === event.userId
+                ? {
+                    ...c,
+                    otherUser: {
+                      ...c.otherUser,
+                      online: event.online,
+                      showPresence: event.visible,
+                    },
+                  }
+                : c,
+            ),
+          );
         }
       },
-      (online) => {
-        setConnected(online);
+      (online, reconnecting) => {
         if (online) {
+          setConnState("connected");
           // Catch up on anything missed while disconnected.
           void refreshConversations();
           void refreshUnread();
+          void refreshPresence();
+        } else {
+          setConnState(reconnecting ? "reconnecting" : "offline");
         }
       },
     );
 
     socket.connect();
     return () => socket.close();
-  }, [user, refreshConversations, refreshUnread]);
+  }, [user, refreshConversations, refreshUnread, refreshPresence]);
 
   // Messages arriving in the open conversation are marked read automatically.
   useEffect(() => {
@@ -182,7 +251,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     () => ({
       conversations,
       unreadTotal,
-      connected,
+      connected: connState === "connected",
+      connState,
+      presence,
+      showPresence,
+      setShowPresence,
       activeConversationId,
       setActiveConversationId,
       refreshConversations,
@@ -195,7 +268,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     [
       conversations,
       unreadTotal,
-      connected,
+      connState,
+      presence,
+      showPresence,
+      setShowPresence,
       activeConversationId,
       refreshConversations,
       refreshUnread,

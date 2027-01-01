@@ -89,6 +89,20 @@ func (s *UserStore) GetByIDRole(ctx context.Context, role string, id uint) (*mod
 	return &out, nil
 }
 
+func (s *UserStore) UpdatePresence(ctx context.Context, userID uint, show bool) error {
+	res := s.db.WithContext(ctx).
+		Model(&models.User{}).
+		Where("id = ?", userID).
+		Update("show_presence", show)
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return httpx.ErrNotFound
+	}
+	return nil
+}
+
 func (r *UserStore) SearchUsers(ctx context.Context, query dto.UserSearchQuery) ([]models.User, int64, error) {
 
 	var users []models.User

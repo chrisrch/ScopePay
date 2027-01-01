@@ -5,6 +5,7 @@ import { type ChatEvent, type ChatMessage, type Conversation } from "../api/chat
 import { useAuth } from "../auth/AuthContext";
 import { useChat, fetchMessages } from "../context/ChatContext";
 import AppShell from "../components/AppShell";
+import { PresenceDot, PresenceLabel } from "../components/ConnectionStatus";
 import { ArrowLeftIcon, InboxIcon, SendIcon } from "../components/Icons";
 
 function formatTime(iso: string): string {
@@ -33,7 +34,8 @@ export default function Messages() {
   const { user } = useAuth();
   const {
     conversations,
-    connected,
+    connState,
+    presence,
     setActiveConversationId,
     markRead,
     subscribe,
@@ -65,10 +67,15 @@ export default function Messages() {
             Chat directly with clients and freelancers you've met on ScopePay.
           </p>
         </div>
-        <span className={`pill ${connected ? "pill-approved" : "pill-draft"}`}>
-          {connected ? "Live" : "Reconnecting…"}
-        </span>
       </header>
+
+      {connState !== "connected" && (
+        <p className="alert chat-offline-note" role="status">
+          {connState === "reconnecting"
+            ? "You're offline — trying to reconnect. New messages will appear once you're back online."
+            : "You're offline. Messages are unavailable until the connection is restored."}
+        </p>
+      )}
 
       {conversations.length === 0 ? (
         <div className="empty-state">
@@ -88,6 +95,11 @@ export default function Messages() {
                   >
                     <span className="user-avatar chat-conv-avatar" aria-hidden="true">
                       {(c.otherUser.name || c.otherUser.email).charAt(0).toUpperCase()}
+                      <PresenceDot
+                        presence={presence[c.otherUser.id]}
+                        showPresence={c.otherUser.showPresence}
+                        online={c.otherUser.online}
+                      />
                     </span>
                     <span className="chat-conv-main">
                       <span className="chat-conv-top">
@@ -117,6 +129,7 @@ export default function Messages() {
                 key={activeConv.id}
                 conversation={activeConv}
                 currentUserId={user?.id ?? 0}
+                presence={presence[activeConv.otherUser.id]}
                 onRead={() => void markRead(activeConv.id)}
                 subscribe={subscribe}
                 refreshConversations={refreshConversations}
@@ -149,6 +162,7 @@ export default function Messages() {
 function Thread({
   conversation,
   currentUserId,
+  presence,
   onRead,
   subscribe,
   refreshConversations,
@@ -156,6 +170,7 @@ function Thread({
 }: {
   conversation: Conversation;
   currentUserId: number;
+  presence?: { online: boolean; visible: boolean };
   onRead: () => void;
   subscribe: (listener: (event: ChatEvent) => void) => () => void;
   refreshConversations: () => Promise<void>;
@@ -171,7 +186,20 @@ function Thread({
 
   const bottomRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const lastIdRef = useRef(0);
+
+  // Auto-grow the composer up to the CSS max-height.
+  const resizeComposer = useCallback(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, []);
+
+  useEffect(() => {
+    resizeComposer();
+  }, [body, resizeComposer]);
 
   const scrollToBottom = useCallback((smooth: boolean) => {
     bottomRef.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "end" });
@@ -317,10 +345,22 @@ function Thread({
         <Link to={`/users/${conversation.otherUser.id}`} className="chat-thread-user">
           <span className="user-avatar" aria-hidden="true">
             {(conversation.otherUser.name || conversation.otherUser.email).charAt(0).toUpperCase()}
+            <PresenceDot
+              presence={presence}
+              showPresence={conversation.otherUser.showPresence}
+              online={conversation.otherUser.online}
+            />
           </span>
           <span>
             <strong>{conversation.otherUser.name || conversation.otherUser.email}</strong>
-            <span className="block-meta">{conversation.otherUser.role}</span>
+            <span className="chat-thread-sub">
+              <PresenceLabel
+                presence={presence}
+                showPresence={conversation.otherUser.showPresence}
+                online={conversation.otherUser.online}
+              />
+              <span className="block-meta">{conversation.otherUser.role}</span>
+            </span>
           </span>
         </Link>
       </div>
@@ -358,6 +398,7 @@ function Thread({
 
       <form className="chat-composer" onSubmit={submit}>
         <textarea
+          ref={inputRef}
           value={body}
           onChange={(e) => setBody(e.target.value)}
           onKeyDown={(e) => {
@@ -373,7 +414,7 @@ function Thread({
         />
         <button className="btn btn-primary" type="submit" disabled={sending || !body.trim()}>
           <SendIcon size={15} />
-          Send
+          <span className="btn-label">Send</span>
         </button>
       </form>
     </>
