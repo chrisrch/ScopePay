@@ -22,6 +22,7 @@ type ChatService struct {
 
 type Broadcaster interface {
 	SendToUsers(userIDs []uint, data []byte)
+	OnlineAmong(userIDs []uint) []uint
 }
 
 func NewChatService(users store.UserStore, messages store.MessageStore, chats store.ChatStore, tickets store.TicketStore, hub Broadcaster) *ChatService {
@@ -34,12 +35,24 @@ func NewChatService(users store.UserStore, messages store.MessageStore, chats st
 	}
 }
 
-func giveConversation(c *models.Conversation, other models.User, unread int64, last *models.Message) dto.ConversationResponse {
+func otherUserDTO(u *models.User, online bool) dto.OtherUser {
+	visible := online && u.ShowPresence
+	return dto.OtherUser{
+		ID:           u.ID,
+		Email:        u.Email,
+		Name:         u.Name,
+		Role:         u.Role,
+		ShowPresence: u.ShowPresence,
+		Online:       visible,
+	}
+}
+
+func giveConversation(c *models.Conversation, other models.User, unread int64, last *models.Message, online bool) dto.ConversationResponse {
 	return dto.ConversationResponse{
 		ID:           c.ID,
 		ClientID:     c.ClientID,
 		FreelancerID: c.FreelancerID,
-		OtherUser:    *giveUser(&other),
+		OtherUser:    otherUserDTO(&other, online),
 		Unread:       unread,
 		LastMessage:  last,
 		UpdatedAt:    c.UpdatedAt,
@@ -106,7 +119,8 @@ func (s *ChatService) OpenConversation(ctx context.Context, callerRole string, c
 		return nil, err
 	}
 
-	resp := giveConversation(chat, *other, unread, last)
+	online := s.hub != nil && containsID(s.hub.OnlineAmong([]uint{otherId}), otherId)
+	resp := giveConversation(chat, *other, unread, last, online)
 	return &resp, nil
 }
 
@@ -140,10 +154,107 @@ func (s *ChatService) ListConversations(ctx context.Context, userId uint) ([]dto
 			return out, err
 		}
 
-		out = append(out, giveConversation(c, *other, unread, last))
+		online := s.hub != nil && len(s.hub.OnlineAmong([]uint{otherId})) > 0
+		out = append(out, giveConversation(c, *other, unread, last, online))
 	}
 
 	return out, nil
+}
+
+func containsID(ids []uint, target uint) bool {
+	for _, id := range ids {
+		if id == target {
+			return true
+		}
+	}
+	return false
+}
+
+// partnerIDs returns the IDs of everyone sharing a conversation with userID.
+func (s *ChatService) partnerIDs(ctx context.Context, userID uint) ([]uint, error) {
+	chats, err := s.chats.ListForUser(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	seen := make(map[uint]struct{}, len(chats))
+	out := make([]uint, 0, len(chats))
+	for _, c := range chats {
+		other := c.FreelancerID
+		if c.FreelancerID == userID {
+			other = c.ClientID
+		}
+		if _, ok := seen[other]; !ok {
+			seen[other] = struct{}{}
+			out = append(out, other)
+		}
+	}
+	return out, nil
+}
+
+// PresenceSnapshot returns the current online state of the caller's
+// conversation partners plus the caller's own showPresence setting.
+func (s *ChatService) PresenceSnapshot(ctx context.Context, userID uint) ([]dto.PresenceResponse, bool, error) {
+	me, err := s.users.GetByID(ctx, userID)
+	if err != nil {
+		return nil, false, err
+	}
+
+	partners, err := s.partnerIDs(ctx, userID)
+	if err != nil {
+		return nil, false, err
+	}
+
+	out := make([]dto.PresenceResponse, 0, len(partners))
+	for _, id := range partners {
+		u, err := s.users.GetByID(ctx, id)
+		if err != nil {
+			continue
+		}
+		online := false
+		if u.ShowPresence && s.hub != nil && len(s.hub.OnlineAmong([]uint{id})) > 0 {
+			online = true
+		}
+		out = append(out, dto.PresenceResponse{UserID: id, Online: online, Visible: u.ShowPresence})
+	}
+
+	return out, me.ShowPresence, nil
+}
+
+// BroadcastPresence notifies the user's partners that they came online or
+// went offline (or changed visibility).
+func (s *ChatService) BroadcastPresence(ctx context.Context, userID uint, online bool) {
+	if s.hub == nil {
+		return
+	}
+	u, err := s.users.GetByID(ctx, userID)
+	if err != nil {
+		return
+	}
+
+	partners, err := s.partnerIDs(ctx, userID)
+	if err != nil || len(partners) == 0 {
+		return
+	}
+
+	visible := u.ShowPresence
+	s.publish(partners, dto.ChatEvent{
+		Type:    "presence",
+		UserID:  userID,
+		Online:  online && visible,
+		Visible: &visible,
+	})
+}
+
+// SetShowPresence updates whether others can see this user's online status
+// and notifies partners.
+func (s *ChatService) SetShowPresence(ctx context.Context, userID uint, show bool) error {
+	if err := s.users.UpdatePresence(ctx, userID, show); err != nil {
+		return err
+	}
+
+	online := s.hub != nil && len(s.hub.OnlineAmong([]uint{userID})) > 0
+	s.BroadcastPresence(ctx, userID, online)
+	return nil
 }
 
 func (s *ChatService) participant(ctx context.Context, userId, convId uint) (*models.Conversation, error) {

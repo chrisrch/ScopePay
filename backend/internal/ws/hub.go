@@ -71,3 +71,50 @@ func (h *Hub) SendToUsers(userIDs []uint, data []byte) {
 		c.Conn.Close()
 	}
 }
+
+func (h *Hub) Online(userID uint) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return len(h.clients[userID]) > 0
+}
+
+func (h *Hub) OnlineAmong(userIDs []uint) []uint {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	out := make([]uint, 0, len(userIDs))
+	for _, id := range userIDs {
+		if len(h.clients[id]) > 0 {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+func (h *Hub) RegisterConn(c *Client) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.clients[c.UserID] == nil {
+		h.clients[c.UserID] = make(map[*Client]struct{})
+	}
+	h.clients[c.UserID][c] = struct{}{}
+	return len(h.clients[c.UserID]) == 1
+}
+
+func (h *Hub) UnregisterConn(c *Client) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	set, ok := h.clients[c.UserID]
+	if !ok {
+		return false
+	}
+	if _, exists := set[c]; !exists {
+		return false
+	}
+	delete(set, c)
+	close(c.Send)
+	if len(set) == 0 {
+		delete(h.clients, c.UserID)
+		return true
+	}
+	return false
+}

@@ -25,6 +25,7 @@ type UserStore interface {
 	GetByName(ctx context.Context, role, name string) ([]models.User, error)
 	GetByIDRole(ctx context.Context, role string, id uint) (*models.User, error)
 	SearchUsers(ctx context.Context, query dto.UserSearchQuery) ([]models.User, int64, error)
+	UpdatePresence(ctx context.Context, userID uint, show bool) error
 }
 
 type ReviewStore interface {

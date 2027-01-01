@@ -15,6 +15,8 @@ export type OtherUser = {
   email: string;
   name: string;
   role: string;
+  showPresence: boolean;
+  online: boolean;
 };
 
 export type Conversation = {
@@ -29,7 +31,31 @@ export type Conversation = {
 
 export type ChatEvent =
   | { type: "message"; message: ChatMessage }
-  | { type: "read"; conversationId: number; readerId: number; readAt: string };
+  | { type: "read"; conversationId: number; readerId: number; readAt: string }
+  | { type: "presence"; userId: number; online: boolean; visible: boolean };
+
+export type PresenceEntry = {
+  userId: number;
+  online: boolean;
+  visible: boolean;
+};
+
+export type PresenceSnapshot = {
+  presence: PresenceEntry[];
+  showPresence: boolean;
+};
+
+export function getPresence(): Promise<PresenceSnapshot> {
+  return request<PresenceSnapshot>("/chat/presence", { method: "GET", headers: authHeaders() });
+}
+
+export function updatePresence(showPresence: boolean): Promise<{ showPresence: boolean }> {
+  return request<{ showPresence: boolean }>("/chat/presence", {
+    method: "PATCH",
+    headers: authHeaders(),
+    body: JSON.stringify({ showPresence }),
+  });
+}
 
 export function listConversations(): Promise<Conversation[]> {
   return request<Conversation[]>("/conversations", { method: "GET", headers: authHeaders() });
@@ -100,11 +126,11 @@ export class ChatSocket {
   private retry = 0;
   private timer: number | null = null;
   private onEvent: (event: ChatEvent) => void;
-  private onStatus: (connected: boolean) => void;
+  private onStatus: (connected: boolean, reconnecting: boolean) => void;
 
   constructor(
     onEvent: (event: ChatEvent) => void,
-    onStatus: (connected: boolean) => void,
+    onStatus: (connected: boolean, reconnecting: boolean) => void,
   ) {
     this.onEvent = onEvent;
     this.onStatus = onStatus;
@@ -125,7 +151,7 @@ export class ChatSocket {
 
       socket.onopen = () => {
         this.retry = 0;
-        this.onStatus(true);
+        this.onStatus(true, false);
       };
       socket.onmessage = (e) => {
         try {
@@ -135,14 +161,18 @@ export class ChatSocket {
         }
       };
       socket.onclose = () => {
-        this.onStatus(false);
         if (this.ws === socket) this.ws = null;
-        this.scheduleReconnect();
+        if (!this.closed) {
+          this.onStatus(false, true);
+          this.scheduleReconnect();
+        }
       };
       socket.onerror = () => socket.close();
     } catch {
-      this.onStatus(false);
-      this.scheduleReconnect();
+      if (!this.closed) {
+        this.onStatus(false, true);
+        this.scheduleReconnect();
+      }
     }
   }
 
@@ -164,6 +194,6 @@ export class ChatSocket {
     }
     this.ws?.close();
     this.ws = null;
-    this.onStatus(false);
+    this.onStatus(false, false);
   }
 }

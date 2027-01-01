@@ -44,14 +44,19 @@ type Client struct {
 	Conn   *websocket.Conn
 	Send   chan []byte
 	UserID uint
+	// OnDisconnect is called once after the read pump exits.
+	OnDisconnect func()
 }
 
 // ReadPump only keeps the connection alive and detects disconnects. Messages
 // are sent through the REST API so they are stored before being broadcast.
 func (c *Client) ReadPump() {
 	defer func() {
-		c.Hub.Unregister(c)
+		c.Hub.UnregisterConn(c)
 		c.Conn.Close()
+		if c.OnDisconnect != nil {
+			c.OnDisconnect()
+		}
 	}()
 
 	c.Conn.SetReadLimit(maxMessageSize)

@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"net/http"
 	"strconv"
 	"time"
@@ -23,6 +24,44 @@ type ChatHandler struct {
 
 func NewChatHandler(svc *service.ChatService, hub *ws.Hub, upgrader websocket.Upgrader) *ChatHandler {
 	return &ChatHandler{svc: svc, hub: hub, upgrader: upgrader}
+}
+
+func (h *ChatHandler) Presence(c *gin.Context) {
+	userId, ok := currentUserID(c)
+	if !ok {
+		return
+	}
+
+	presence, showPresence, err := h.svc.PresenceSnapshot(c.Request.Context(), userId)
+	if err != nil {
+		httpx.WriteError(c, err)
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"presence":     presence,
+		"showPresence": showPresence,
+	})
+}
+
+func (h *ChatHandler) UpdatePresence(c *gin.Context) {
+	userId, ok := currentUserID(c)
+	if !ok {
+		return
+	}
+
+	var req dto.UpdatePresenceRequest
+	if err := httpx.BindJSON(c, &req); err != nil {
+		httpx.WriteError(c, err)
+		return
+	}
+
+	if err := h.svc.SetShowPresence(c.Request.Context(), userId, req.ShowPresence); err != nil {
+		httpx.WriteError(c, err)
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"showPresence": req.ShowPresence})
 }
 
 func (h *ChatHandler) ListConversations(c *gin.Context) {
@@ -197,7 +236,16 @@ func (h *ChatHandler) ServeWS(c *gin.Context) {
 		Send:   make(chan []byte, 64),
 		UserID: ticket.UserID,
 	}
-	h.hub.Register(client)
+
+	first := h.hub.RegisterConn(client)
+	if first {
+		go h.svc.BroadcastPresence(context.Background(), ticket.UserID, true)
+	}
+	client.OnDisconnect = func() {
+		if !h.hub.Online(ticket.UserID) {
+			go h.svc.BroadcastPresence(context.Background(), ticket.UserID, false)
+		}
+	}
 
 	go client.WritePump()
 	go client.ReadPump()
