@@ -8,10 +8,15 @@ const AVAILABLE = [
   "Projects, milestones, and share-link approvals",
   "Deliverable submission and review",
   "Search for users and projects",
-  "Profiles with completed work and reviews",
+  "Profiles with completed work and reviews from both sides",
+  "Live chat between clients and freelancers",
+  "Online status you can show or hide",
 ];
 
-const UPCOMING = ["Payment API integration", "Chat on user profiles"];
+const UPCOMING = [
+  "Job board: clients post requests, freelancers search jobs",
+  "Payment API integration",
+];
 
 function wasSeenThisSession(): boolean {
   try {

@@ -4,6 +4,7 @@ import type { ApiError } from "../api/client";
 import { approveShare, getShare, requestChanges, type ShareProject } from "../api/share";
 import AppShell from "../components/AppShell";
 import DeliverablesPanel from "../components/DeliverablesPanel";
+import ReviewSection from "../components/ReviewSection";
 import { ArrowLeftIcon, CheckIcon } from "../components/Icons";
 import { useAuth } from "../auth/AuthContext";
 import { formatMoney } from "../lib/money";
@@ -312,6 +313,15 @@ export default function Share() {
             </div>
           )}
         </div>
+
+        {data.status === "complete" && (
+          <ReviewSection
+            projectId={data.id}
+            viewerRole={data.viewerRole}
+            reviews={data.reviews}
+            onChanged={refresh}
+          />
+        )}
 
         <p className="share-footnote">
           Payments are processed through the payment API directly to the freelancer. ScopePay does not

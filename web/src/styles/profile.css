@@ -132,6 +132,40 @@
 
 /* ---------- review form on project detail ---------- */
 
+.review-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 760px) {
+  .review-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.review-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.review-side-title {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.review-role {
+  margin-left: 0.35rem;
+  text-transform: capitalize;
+  vertical-align: middle;
+}
+
 .review-form {
   display: flex;
   flex-direction: column;

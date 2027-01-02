@@ -30,14 +30,19 @@ export type PortfolioProject = {
   scopeSummary: string;
   completedAt: string;
   milestoneCount: number;
-  clientName: string;
+  totalAmountCents: number;
+  currency: string;
+  clientName?: string;
+  freelancerName?: string;
 };
 
 export type UserReview = {
   id: number;
   projectId: number;
   projectTitle: string;
-  clientName: string;
+  reviewerId: number;
+  reviewerName: string;
+  reviewerRole: "client" | "freelancer";
   rating: number;
   comment: string;
   createdAt: string;

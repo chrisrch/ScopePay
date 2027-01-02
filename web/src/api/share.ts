@@ -1,6 +1,6 @@
 import { authHeaders } from "./auth";
 import { request } from "./client";
-import type { Milestone, ProjectStatus } from "./projects";
+import type { Milestone, ProjectReview, ProjectStatus } from "./projects";
 import type { Deliverable } from "./deliverables";
 
 
@@ -16,6 +16,7 @@ export type ShareProject = {
   viewerRole: ShareViewerRole;
   milestones: Milestone[];
   deliverables: Deliverable[];
+  reviews?: ProjectReview[];
 };
 
 export function getShare(token: string): Promise<ShareProject> {

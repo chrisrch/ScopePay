@@ -20,6 +20,9 @@ export type ProjectReview = {
   projectId: number;
   clientId: number;
   freelancerId: number;
+  reviewerId: number;
+  reviewerRole: "client" | "freelancer";
+  revieweeId: number;
   rating: number;
   comment: string;
   createdAt: string;
@@ -38,7 +41,7 @@ export type Project = {
   status: ProjectStatus;
   shareToken?: string;
   milestones?: Milestone[];
-  review?: ProjectReview;
+  reviews?: ProjectReview[];
   createdAt: string;
   updatedAt: string;
 }
@@ -110,7 +113,7 @@ export function unlockProject(id: number): Promise<Project> {
 export function reviewProject(
   id: number,
   body: { rating: number; comment: string },
-): Promise<{ id: number; projectId: number; projectTitle: string; clientName: string; rating: number; comment: string; createdAt: string }> {
+): Promise<{ id: number; projectId: number; projectTitle: string; reviewerId: number; reviewerName: string; reviewerRole: "client" | "freelancer"; rating: number; comment: string; createdAt: string }> {
   return request(`/projects/${id}/review`, {
     method: "POST",
     headers: authHeaders(),
