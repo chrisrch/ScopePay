@@ -74,16 +74,22 @@ type Project struct {
 	Status          ProjectStatus `gorm:"type:varchar(32);default:draft" json:"status"`
 	ShareToken      string        `gorm:"uniqueIndex" json:"shareToken"`
 	Milestones      []Milestone   `json:"milestones,omitempty"`
-	Review          *Review       `json:"review,omitempty"`
+	Reviews         []Review      `json:"reviews,omitempty"`
 	CreatedAt       time.Time     `json:"createdAt"`
 	UpdatedAt       time.Time     `json:"updatedAt"`
 }
 
+// Review is feedback left by one participant of a completed project for the
+// other. Each participant can review once, so a project holds at most two
+// reviews: client -> freelancer and freelancer -> client.
 type Review struct {
 	ID           uint      `gorm:"primaryKey" json:"id"`
-	ProjectID    uint      `gorm:"uniqueIndex;not null" json:"projectId"`
+	ProjectID    uint      `gorm:"not null;uniqueIndex:idx_review_project_reviewer,priority:1" json:"projectId"`
 	ClientID     uint      `gorm:"index;not null" json:"clientId"`
 	FreelancerID uint      `gorm:"index;not null" json:"freelancerId"`
+	ReviewerID   uint      `gorm:"uniqueIndex:idx_review_project_reviewer,priority:2" json:"reviewerId"`
+	ReviewerRole string    `gorm:"type:varchar(16)" json:"reviewerRole"`
+	RevieweeID   uint      `gorm:"index" json:"revieweeId"`
 	Rating       int       `json:"rating"`
 	Comment      string    `gorm:"type:text" json:"comment"`
 	Project      *Project  `gorm:"foreignKey:ProjectID" json:"-"`

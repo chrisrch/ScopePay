@@ -9,19 +9,24 @@ type ProfileStats struct {
 }
 
 type PortfolioProjectResponse struct {
-	ID             uint      `json:"id"`
-	Title          string    `json:"title"`
-	ScopeSummary   string    `json:"scopeSummary"`
-	CompletedAt    time.Time `json:"completedAt"`
-	MilestoneCount int       `json:"milestoneCount"`
-	ClientName     string    `json:"clientName"`
+	ID               uint      `json:"id"`
+	Title            string    `json:"title"`
+	ScopeSummary     string    `json:"scopeSummary"`
+	CompletedAt      time.Time `json:"completedAt"`
+	MilestoneCount   int       `json:"milestoneCount"`
+	TotalAmountCents int64     `json:"totalAmountCents"`
+	Currency         string    `json:"currency"`
+	ClientName       string    `json:"clientName,omitempty"`
+	FreelancerName   string    `json:"freelancerName,omitempty"`
 }
 
 type ReviewResponse struct {
 	ID           uint      `json:"id"`
 	ProjectID    uint      `json:"projectId"`
 	ProjectTitle string    `json:"projectTitle"`
-	ClientName   string    `json:"clientName"`
+	ReviewerID   uint      `json:"reviewerId"`
+	ReviewerName string    `json:"reviewerName"`
+	ReviewerRole string    `json:"reviewerRole"`
 	Rating       int       `json:"rating"`
 	Comment      string    `json:"comment"`
 	CreatedAt    time.Time `json:"createdAt"`

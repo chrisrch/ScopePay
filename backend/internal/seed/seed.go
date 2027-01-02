@@ -85,7 +85,8 @@ func Run(ctx context.Context, db *gorm.DB) error {
 					deliverable: &deliverableInput{title: "Landing page preview", link: "https://demo.scopepay.app/brand/landing", note: "Shipped early, nice work."},
 				},
 			},
-			review: &reviewInput{rating: 5, comment: "Jordan turned a vague brief into a crisp brand and shipped the landing page a day early. Communication was excellent."},
+			review:       &reviewInput{rating: 5, comment: "Jordan turned a vague brief into a crisp brand and shipped the landing page a day early. Communication was excellent."},
+			clientReview: &reviewInput{rating: 5, comment: "Alex gave a clear brief, approved each milestone quickly, and paid on time. A pleasure to work with."},
 		}
 		if err := createProject(tx, client, freelancer, brand); err != nil {
 			return err
@@ -112,7 +113,8 @@ func Run(ctx context.Context, db *gorm.DB) error {
 					deliverable: &deliverableInput{title: "Final Figma handoff", link: "https://demo.scopepay.app/onboarding/figma", note: "Ready for dev."},
 				},
 			},
-			review: &reviewInput{rating: 4, comment: "Strong UX thinking and a clean handoff. A couple of copy rounds took longer than expected, but the final result was worth it."},
+			review:       &reviewInput{rating: 4, comment: "Strong UX thinking and a clean handoff. A couple of copy rounds took longer than expected, but the final result was worth it."},
+			clientReview: &reviewInput{rating: 5, comment: "Responsive and straightforward to work with. Feedback was specific and approvals came fast."},
 		}
 		if err := createProject(tx, client, freelancer, onboarding); err != nil {
 			return err
@@ -208,12 +210,12 @@ type deliverableInput struct {
 }
 
 type milestoneInput struct {
-	title       string
+	title        string
 	deliverables string
-	acceptance  string
-	amount      int64
-	status      models.MilestoneStatus
-	deliverable *deliverableInput
+	acceptance   string
+	amount       int64
+	status       models.MilestoneStatus
+	deliverable  *deliverableInput
 }
 
 type reviewInput struct {
@@ -222,16 +224,17 @@ type reviewInput struct {
 }
 
 type projectInput struct {
-	token      string
-	title      string
-	raw        string
-	summary    string
-	status     models.ProjectStatus
-	note       string
-	createdAt  time.Time
-	updatedAt  time.Time
-	milestones []milestoneInput
-	review     *reviewInput
+	token        string
+	title        string
+	raw          string
+	summary      string
+	status       models.ProjectStatus
+	note         string
+	createdAt    time.Time
+	updatedAt    time.Time
+	milestones   []milestoneInput
+	review       *reviewInput
+	clientReview *reviewInput
 }
 
 func createProject(tx *gorm.DB, client, freelancer *models.User, in projectInput) error {
@@ -317,10 +320,31 @@ func createProject(tx *gorm.DB, client, freelancer *models.User, in projectInput
 			ProjectID:    p.ID,
 			ClientID:     client.ID,
 			FreelancerID: freelancer.ID,
+			ReviewerID:   client.ID,
+			ReviewerRole: models.RoleClient,
+			RevieweeID:   freelancer.ID,
 			Rating:       in.review.rating,
 			Comment:      in.review.comment,
 			CreatedAt:    in.updatedAt.Add(time.Hour),
 			UpdatedAt:    in.updatedAt.Add(time.Hour),
+		}
+		if err := tx.Create(r).Error; err != nil {
+			return err
+		}
+	}
+
+	if in.clientReview != nil {
+		r := &models.Review{
+			ProjectID:    p.ID,
+			ClientID:     client.ID,
+			FreelancerID: freelancer.ID,
+			ReviewerID:   freelancer.ID,
+			ReviewerRole: models.RoleFreelancer,
+			RevieweeID:   client.ID,
+			Rating:       in.clientReview.rating,
+			Comment:      in.clientReview.comment,
+			CreatedAt:    in.updatedAt.Add(2 * time.Hour),
+			UpdatedAt:    in.updatedAt.Add(2 * time.Hour),
 		}
 		if err := tx.Create(r).Error; err != nil {
 			return err

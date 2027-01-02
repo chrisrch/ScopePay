@@ -30,10 +30,12 @@ func (s *ReviewStore) Create(ctx context.Context, r *models.Review) error {
 	return err
 }
 
-func (s *ReviewStore) GetByProjectID(ctx context.Context, projectID uint) (*models.Review, error) {
+func (s *ReviewStore) GetByProjectAndReviewer(ctx context.Context, projectID, reviewerID uint) (*models.Review, error) {
 	var out models.Review
 
-	err := s.db.WithContext(ctx).Where("project_id = ?", projectID).First(&out).Error
+	err := s.db.WithContext(ctx).
+		Where("project_id = ? AND reviewer_id = ?", projectID, reviewerID).
+		First(&out).Error
 	if err != nil {
 		if errors.Is(err, pgorm.ErrRecordNotFound) {
 			return nil, httpx.ErrNotFound
@@ -44,23 +46,34 @@ func (s *ReviewStore) GetByProjectID(ctx context.Context, projectID uint) (*mode
 	return &out, nil
 }
 
-func (s *ReviewStore) ListByFreelancerID(ctx context.Context, freelancerID uint) ([]models.Review, error) {
+func (s *ReviewStore) ListByProject(ctx context.Context, projectID uint) ([]models.Review, error) {
 	var out []models.Review
 
 	err := s.db.WithContext(ctx).
-		Preload("Project").
-		Where("freelancer_id = ?", freelancerID).
+		Where("project_id = ?", projectID).
 		Order("created_at DESC").
 		Find(&out).Error
 
 	return out, err
 }
 
-func (s *ReviewStore) StatsByFreelancerID(ctx context.Context, freelancerID uint) (int64, float64, error) {
+func (s *ReviewStore) ListByRevieweeID(ctx context.Context, revieweeID uint) ([]models.Review, error) {
+	var out []models.Review
+
+	err := s.db.WithContext(ctx).
+		Preload("Project").
+		Where("reviewee_id = ?", revieweeID).
+		Order("created_at DESC").
+		Find(&out).Error
+
+	return out, err
+}
+
+func (s *ReviewStore) StatsByRevieweeID(ctx context.Context, revieweeID uint) (int64, float64, error) {
 	var count int64
 	var avg float64
 
-	db := s.db.WithContext(ctx).Model(&models.Review{}).Where("freelancer_id = ?", freelancerID)
+	db := s.db.WithContext(ctx).Model(&models.Review{}).Where("reviewee_id = ?", revieweeID)
 
 	if err := db.Count(&count).Error; err != nil {
 		return 0, 0, err

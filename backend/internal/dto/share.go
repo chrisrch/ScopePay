@@ -11,6 +11,7 @@ type ShareProjectResponse struct {
 	ViewerRole      string                `json:"viewerRole"`
 	Milestones      []models.Milestone    `json:"milestones"`
 	Deliverables    []DeliverableResponse `json:"deliverables"`
+	Reviews         []models.Review       `json:"reviews"`
 	EditRequestNote string                `json:"editRequestNote"`
 }
 
@@ -18,6 +19,10 @@ func NewShareProjectResponse(p *models.Project, role string, deliverables []mode
 	ms := p.Milestones
 	if ms == nil {
 		ms = []models.Milestone{}
+	}
+	reviews := p.Reviews
+	if reviews == nil {
+		reviews = []models.Review{}
 	}
 	return ShareProjectResponse{
 		ID:              p.ID,
@@ -27,6 +32,7 @@ func NewShareProjectResponse(p *models.Project, role string, deliverables []mode
 		Status:          p.Status,
 		Milestones:      ms,
 		Deliverables:    NewDeliverableResponses(deliverables),
+		Reviews:         reviews,
 		EditRequestNote: p.EditRequestNote,
 		ViewerRole:      role,
 	}

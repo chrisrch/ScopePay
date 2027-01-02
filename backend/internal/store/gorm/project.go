@@ -29,7 +29,7 @@ func (s *ProjectStore) Create(ctx context.Context, p *models.Project) error {
 func (s *ProjectStore) GetByID(ctx context.Context, id uint) (*models.Project, error) {
 	var out models.Project
 
-	err := s.db.WithContext(ctx).Preload("Milestones").Preload("Review").First(&out, id).Error
+	err := s.db.WithContext(ctx).Preload("Milestones").Preload("Reviews").First(&out, id).Error
 
 	if err != nil {
 		if errors.Is(err, pgorm.ErrRecordNotFound) {
@@ -68,7 +68,7 @@ func (s *ProjectStore) ListByFreelancerID(ctx context.Context, freelancerID uint
 
 func (s *ProjectStore) GetByShareToken(ctx context.Context, token string) (*models.Project, error) {
 	var out models.Project
-	err := s.db.WithContext(ctx).Preload("Milestones").Where("share_token = ?", token).First(&out).Error
+	err := s.db.WithContext(ctx).Preload("Milestones").Preload("Reviews").Where("share_token = ?", token).First(&out).Error
 	if err != nil {
 		if errors.Is(err, pgorm.ErrRecordNotFound) {
 			return nil, httpx.ErrNotFound
@@ -115,6 +115,21 @@ func (s *ProjectStore) ListCompletedByFreelancer(ctx context.Context, freelancer
 	err := s.db.WithContext(ctx).
 		Preload("Milestones").
 		Where("freelancer_id = ?", freelancerID).
+		Where("status = ?", models.ProjectComplete).
+		Order("updated_at DESC").
+		Find(&out).Error
+
+	return out, err
+}
+
+// ListCompletedByClient returns the client's completed projects (most recent
+// first). Used to build the client's profile portfolio.
+func (s *ProjectStore) ListCompletedByClient(ctx context.Context, clientID uint) ([]models.Project, error) {
+	var out []models.Project
+
+	err := s.db.WithContext(ctx).
+		Preload("Milestones").
+		Where("client_id = ?", clientID).
 		Where("status = ?", models.ProjectComplete).
 		Order("updated_at DESC").
 		Find(&out).Error

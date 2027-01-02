@@ -16,6 +16,7 @@ type ProjectStore interface {
 	GetByShareToken(ctx context.Context, token string) (*models.Project, error)
 	SearchProjects(ctx context.Context, query dto.ProjectSearchQuery) ([]models.Project, int64, error)
 	ListCompletedByFreelancer(ctx context.Context, freelancerID uint) ([]models.Project, error)
+	ListCompletedByClient(ctx context.Context, clientID uint) ([]models.Project, error)
 }
 
 type UserStore interface {
@@ -30,9 +31,10 @@ type UserStore interface {
 
 type ReviewStore interface {
 	Create(ctx context.Context, r *models.Review) error
-	GetByProjectID(ctx context.Context, projectID uint) (*models.Review, error)
-	ListByFreelancerID(ctx context.Context, freelancerID uint) ([]models.Review, error)
-	StatsByFreelancerID(ctx context.Context, freelancerID uint) (int64, float64, error)
+	GetByProjectAndReviewer(ctx context.Context, projectID, reviewerID uint) (*models.Review, error)
+	ListByProject(ctx context.Context, projectID uint) ([]models.Review, error)
+	ListByRevieweeID(ctx context.Context, revieweeID uint) ([]models.Review, error)
+	StatsByRevieweeID(ctx context.Context, revieweeID uint) (int64, float64, error)
 }
 
 type MilestoneStore interface {
